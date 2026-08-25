@@ -1,0 +1,176 @@
+{
+  "agent": "DeveloperAgent",
+  "project_name": "Library Management System",
+  "total_files_generated": 24,
+  "elapsed_seconds": 23.18,
+  "files": [
+    {
+      "file_path": "app/models/users.py",
+      "description": "Generated python file",
+      "language": "python",
+      "dependencies": [],
+      "content": "from sqlalchemy import Column, Integer, DateTime, String, ForeignKey\nfrom sqlalchemy.ext.asyncio import AsyncSession\nfrom sqlalchemy.orm import Mapped, mapped_column\nfrom app.database import Base\n\nclass User(Base):\n    __tablename__ = \"users\"\n\n    id = Mapped(Integer, primary_key=True)\n    created_at = Mapped(DateTime(timezone=True), nullable=False, server_default=sqlalchemy.func.now())\n    updated_at = Mapped(DateTime(timezone=True), nullable=False, onupdate=sqlalchemy.func.now())\n    username = Mapped(String(length=255), unique=True, nullable=False)\n    email = Mapped(String(length=255), unique=True, nullable=False)\n    password = Mapped(String(length=255), nullable=False)\n    role = Mapped(String(length=255), nullable=False)"
+    },
+    {
+      "file_path": "app/schemas/users.py",
+      "description": "Generated python file",
+      "language": "python",
+      "dependencies": [],
+      "content": "from pydantic import BaseModel, Field\nfrom typing import Optional\nfrom datetime import datetime\nfrom pydantic import Config\n\nclass UsersBase(BaseModel):\n    username: Optional[str]\n    email: Optional[str]\n    role: Optional[str]\n\nclass UsersCreate(UsersBase):\n    password: str\n\nclass UsersUpdate(UsersBase):\n    password: Optional[str]\n\nclass UsersResponse(BaseModel):\n    model_config = ConfigDict(from_attributes=True)\n    id: int\n    username: str\n    email: str\n    role: str\n    created_at: datetime\n    updated_at: datetime\n\n    class Config:\n        orm_mode = True"
+    },
+    {
+      "file_path": "app/services/users_service.py",
+      "description": "Generated python file",
+      "language": "python",
+      "dependencies": [],
+      "content": "from fastapi import HTTPException\nfrom sqlalchemy.ext.asyncio import AsyncSession\nfrom app.models.users import User\nfrom app.schemas.users import UsersBase\nfrom sqlalchemy import select\nfrom sqlalchemy.future import select\nfrom app.database import get_db\n\nclass UsersService:\n    async def create(self, db: AsyncSession, user: UsersBase):\n        new_user = User(\n            username=user.username,\n            email=user.email,\n            role=user.role,\n            password=user.password\n        )\n        db.add(new_user)\n        await db.commit()\n        await db.refresh(new_user)\n        return new_user\n\n    async def get_all(self, db: AsyncSession):\n        result = await db.execute(select(User))\n        return result.scalars().all()\n\n    async def get_by_id(self, db: AsyncSession, id: int):\n        result = await db.execute(select(User).where(User.id == id))\n        user = result.scalars().first()\n        if not user:\n            raise HTTPException(status_code=404, detail=\"User not found\")\n        return user\n\n    async def update(self, db: AsyncSession, id: int, user: UsersBase):\n        existing_user = await self.get_by_id(db, id)\n        existing_user.username = user.username\n        existing_user.email = user.email\n        existing_user.role = user.role\n        if user.password:\n            existing_user.password = user.password\n        await db.commit()\n        await db.refresh(existing_user)\n        return existing_user\n\n    async def delete(self, db: AsyncSession, id: int):\n        user = await self.get_by_id(db, id)\n        db.delete(user)\n        await db.commit()"
+    },
+    {
+      "file_path": "app/routes/users_routes.py",
+      "description": "Generated python file",
+      "language": "python",
+      "dependencies": [],
+      "content": "from fastapi import APIRouter, Depends, HTTPException, status\nfrom fastapi.responses import JSONResponse\nfrom fastapi.requests import Request\nfrom app.services.users_service import UsersService\nfrom app.schemas.users import UsersBase, UsersResponse\nfrom app.database import get_db\n\nrouter = APIRouter()\n\n@router.post(\"/\", response_model=UsersResponse)\nasync def create_user(db: AsyncSession = Depends(get_db), user: UsersBase):\n    return await UsersService().create(db, user)\n\n@router.get(\"/\", response_model=list[UsersResponse])\nasync def get_all_users(db: AsyncSession = Depends(get_db)):\n    return await UsersService().get_all(db)\n\n@router.get(\"/{id}\", response_model=UsersResponse)\nasync def get_user_by_id(id: int, db: AsyncSession = Depends(get_db)):\n    return await UsersService().get_by_id(db, id)\n\n@router.put(\"/{id}\", response_model=UsersResponse)\nasync def update_user(id: int, user: UsersBase, db: AsyncSession = Depends(get_db)):\n    return await UsersService().update(db, id, user)\n\n@router.delete(\"/{id}\", response_model=None)\nasync def delete_user(id: int, db: AsyncSession = Depends(get_db)):\n    await UsersService().delete(db, id)\n    return JSONResponse(status_code=status.HTTP_204_NO_CONTENT)"
+    },
+    {
+      "file_path": "app/models/books.py",
+      "description": "Generated python file",
+      "language": "python",
+      "dependencies": [],
+      "content": "from sqlalchemy import DateTime, Column, Integer, String\nfrom sqlalchemy.ext.asyncio import AsyncSession\nfrom sqlalchemy.orm import declarative_base\nfrom typing import Optional\nfrom pydantic import BaseModel\nfrom app.database import Base\n\nclass Book(Base):\n    __tablename__ = \"books\"\n\n    id = Column(Integer, primary_key=True, index=True)\n    title = Column(String, nullable=False)\n    author = Column(String, nullable=False)\n    publication_date = Column(DateTime, nullable=False)\n    genre = Column(String, nullable=False)\n    isbn = Column(String, nullable=False)\n    created_at = Column(DateTime, server_default=func.now())\n    updated_at = Column(DateTime, server_default=func.now(), onupdate=func.now())\n\nclass BookBase(BaseModel):\n    title: Optional[str]\n    author: Optional[str]\n    publication_date: Optional[str]\n    genre: Optional[str]\n    isbn: Optional[str]\n\nclass BookCreate(BookBase):\n    pass\n\nclass BookUpdate(BookBase):\n    pass\n\nclass BookResponse(BaseModel):\n    id: int\n    title: str\n    author: str\n    publication_date: str\n    genre: str\n    isbn: str\n    created_at: datetime\n    updated_at: datetime\n\n    class Config:\n        orm_mode = True"
+    },
+    {
+      "file_path": "app/schemas/books.py",
+      "description": "Generated python file",
+      "language": "python",
+      "dependencies": [],
+      "content": "from pydantic import BaseModel\nfrom typing import Optional\nfrom datetime import datetime\n\nclass BooksBase(BaseModel):\n    title: Optional[str]\n    author: Optional[str]\n    publication_date: Optional[str]\n    genre: Optional[str]\n    isbn: Optional[str]\n\nclass BooksCreate(BooksBase):\n    pass\n\nclass BooksUpdate(BooksBase):\n    pass\n\nclass BooksResponse(BaseModel):\n    id: int\n    title: str\n    author: str\n    publication_date: str\n    genre: str\n    isbn: str\n    created_at: datetime\n    updated_at: datetime\n\n    class Config:\n        orm_mode = True\n        model_config = ConfigDict(from_attributes=True)"
+    },
+    {
+      "file_path": "app/services/books_service.py",
+      "description": "Generated python file",
+      "language": "python",
+      "dependencies": [],
+      "content": "from fastapi import HTTPException\nfrom sqlalchemy.ext.asyncio import AsyncSession\nfrom typing import Optional\nfrom pydantic import BaseModel\nfrom app.models.books import Book\nfrom app.database import get_db\n\nclass BooksService:\n    async def create(self, book: BookCreate, db: AsyncSession):\n        new_book = Book(title=book.title, author=book.author, publication_date=book.publication_date, genre=book.genre, isbn=book.isbn)\n        db.add(new_book)\n        await db.commit()\n        await db.refresh(new_book)\n        return new_book\n\n    async def get_all(self, db: AsyncSession):\n        return await db.execute(select(Book)).scalars().all()\n\n    async def get_by_id(self, id: int, db: AsyncSession):\n        return await db.execute(select(Book).where(Book.id == id)).scalars().first()\n\n    async def update(self, id: int, book: BookUpdate, db: AsyncSession):\n        existing_book = await self.get_by_id(id, db)\n        if not existing_book:\n            raise HTTPException(status_code=404, detail=\"Book not found\")\n        existing_book.title = book.title\n        existing_book.author = book.author\n        existing_book.publication_date = book.publication_date\n        existing_book.genre = book.genre\n        existing_book.isbn = book.isbn\n        await db.commit()\n        await db.refresh(existing_book)\n        return existing_book\n\n    async def delete(self, id: int, db: AsyncSession):\n        existing_book = await self.get_by_id(id, db)\n        if not existing_book:\n            raise HTTPException(status_code=404, detail=\"Book not found\")\n        await db.delete(existing_book)\n        await db.commit()\n        return {\"message\": \"Book deleted successfully\"}"
+    },
+    {
+      "file_path": "app/routes/books_routes.py",
+      "description": "Generated python file",
+      "language": "python",
+      "dependencies": [],
+      "content": "from fastapi import APIRouter, Depends, HTTPException, status\nfrom fastapi.responses import JSONResponse\nfrom sqlalchemy.ext.asyncio import AsyncSession\nfrom typing import Optional\nfrom pydantic import BaseModel\nfrom app.services.books_service import BooksService\nfrom app.database import get_db\n\nrouter = APIRouter()\n\n@router.post(\"/\", response_model=BookResponse, status_code=status.HTTP_201_CREATED)\nasync def create_book(book: BookCreate, db: AsyncSession = Depends(get_db)):\n    return await BooksService().create(book, db)\n\n@router.get(\"/\", response_model=list[BookResponse], status_code=status.HTTP_200_OK)\nasync def get_all_books(db: AsyncSession = Depends(get_db)):\n    return await BooksService().get_all(db)\n\n@router.get(\"/{id}\", response_model=BookResponse, status_code=status.HTTP_200_OK)\nasync def get_book_by_id(id: int, db: AsyncSession = Depends(get_db)):\n    return await BooksService().get_by_id(id, db)\n\n@router.put(\"/{id}\", response_model=BookResponse, status_code=status.HTTP_200_OK)\nasync def update_book(id: int, book: BookUpdate, db: AsyncSession = Depends(get_db)):\n    return await BooksService().update(id, book, db)\n\n@router.delete(\"/{id}\", status_code=status.HTTP_204_NO_CONTENT)\nasync def delete_book(id: int, db: AsyncSession = Depends(get_db)):\n    return await BooksService().delete(id, db)"
+    },
+    {
+      "file_path": "app/models/members.py",
+      "description": "Generated python file",
+      "language": "python",
+      "dependencies": [],
+      "content": "from sqlalchemy import Column, DateTime, Integer, String, func\nfrom sqlalchemy.ext.asyncio import AsyncSession\nfrom sqlalchemy.orm import declarative_base\nfrom typing import Optional\n\nBase = declarative_base()\n\nclass Members(Base):\n    __tablename__ = \"members\"\n\n    id = Column(Integer, primary_key=True)\n    created_at = Column(DateTime(timezone=True), server_default=func.now())\n    updated_at = Column(DateTime(timezone=True), onupdate=func.now())\n\n    name = Column(String, nullable=False)\n    email = Column(String, unique=True, nullable=False)\n    phone_number = Column(String, nullable=False)\n    address = Column(String, nullable=False)\n    role = Column(String, nullable=False)"
+    },
+    {
+      "file_path": "app/schemas/members.py",
+      "description": "Generated python file",
+      "language": "python",
+      "dependencies": [],
+      "content": "from pydantic import BaseModel, Field\nfrom typing import Optional\n\nclass MembersBase(BaseModel):\n    name: Optional[str]\n    email: Optional[str]\n    phone_number: Optional[str]\n    address: Optional[str]\n    role: Optional[str]\n\nclass MembersCreate(MembersBase):\n    pass\n\nclass MembersUpdate(MembersBase):\n    pass\n\nclass MembersResponse(BaseModel):\n    model_config = ConfigDict(from_attributes=True)\n    id: int\n    name: str\n    email: str\n    phone_number: str\n    address: str\n    role: str\n    created_at: datetime\n    updated_at: datetime\n\n    class Config:\n        orm_mode = True"
+    },
+    {
+      "file_path": "app/services/members_service.py",
+      "description": "Generated python file",
+      "language": "python",
+      "dependencies": [],
+      "content": "from typing import Optional\nfrom fastapi import HTTPException\nfrom sqlalchemy.ext.asyncio import AsyncSession\nfrom app.models.members import Members\nfrom app.schemas.members import MembersBase\n\nclass MembersService:\n    async def create(self, db: AsyncSession, member: MembersBase):\n        new_member = Members(**member.dict())\n        db.add(new_member)\n        await db.commit()\n        await db.refresh(new_member)\n        return new_member\n\n    async def get_all(self, db: AsyncSession):\n        return await db.execute(select(Members)).scalars().all()\n\n    async def get_by_id(self, db: AsyncSession, id: int):\n        return await db.execute(select(Members).where(Members.id == id)).scalars().first()\n\n    async def update(self, db: AsyncSession, id: int, member: MembersBase):\n        existing_member = await self.get_by_id(db, id)\n        if not existing_member:\n            raise HTTPException(status_code=404, detail=\"Member not found\")\n        existing_member.name = member.name\n        existing_member.email = member.email\n        existing_member.phone_number = member.phone_number\n        existing_member.address = member.address\n        existing_member.role = member.role\n        await db.commit()\n        await db.refresh(existing_member)\n        return existing_member\n\n    async def delete(self, db: AsyncSession, id: int):\n        existing_member = await self.get_by_id(db, id)\n        if not existing_member:\n            raise HTTPException(status_code=404, detail=\"Member not found\")\n        db.delete(existing_member)\n        await db.commit()\n        return {\"message\": \"Member deleted successfully\"}"
+    },
+    {
+      "file_path": "app/routes/members_routes.py",
+      "description": "Generated python file",
+      "language": "python",
+      "dependencies": [],
+      "content": "from fastapi import APIRouter, Depends, HTTPException\nfrom sqlalchemy.ext.asyncio import AsyncSession\nfrom app.services.members_service import MembersService\nfrom app.schemas.members import MembersResponse\nfrom app.database import get_db\n\nrouter = APIRouter()\n\n@router.post(\"/\", response_model=MembersResponse, status_code=201)\nasync def create_member(member: MembersBase, db: AsyncSession = Depends(get_db)):\n    return await MembersService().create(db, member)\n\n@router.get(\"/\", response_model=list[MembersResponse], status_code=200)\nasync def get_all_members(db: AsyncSession = Depends(get_db)):\n    return await MembersService().get_all(db)\n\n@router.get(\"/{id}\", response_model=MembersResponse, status_code=200)\nasync def get_member(id: int, db: AsyncSession = Depends(get_db)):\n    return await MembersService().get_by_id(db, id)\n\n@router.put(\"/{id}\", response_model=MembersResponse, status_code=200)\nasync def update_member(id: int, member: MembersBase, db: AsyncSession = Depends(get_db)):\n    return await MembersService().update(db, id, member)\n\n@router.delete(\"/{id}\", status_code=204)\nasync def delete_member(id: int, db: AsyncSession = Depends(get_db)):\n    return await MembersService().delete(db, id)"
+    },
+    {
+      "file_path": "app/main.py",
+      "description": "Generated python file",
+      "language": "python",
+      "dependencies": [],
+      "content": "# Import required libraries\nfrom fastapi import FastAPI, Response\nfrom fastapi.middleware.cors import CORSMiddleware\nfrom contextlib import asynccontextmanager\nfrom app.database import init_db\nfrom app.routes.users_routes import router as users_router\nfrom app.routes.books_routes import router as books_router\nfrom app.routes.members_routes import router as members_router\n\n# Define the lifespan for the application\n@asynccontextmanager\nasync def lifespan():\n    # Initialize the database\n    await init_db()\n\n# Create the FastAPI application\napp = FastAPI(\n    title='Library Management System',\n    lifespan=lifespan\n)\n\n# Set up CORS middleware\napp.add_middleware(\n    CORSMiddleware,\n    allow_origins=['*'],\n    allow_methods=['*'],\n    allow_headers=['*']\n)\n\n# Include routers\napp.include_router(users_router, prefix=\"/api/v1/users\", tags=[\"Users\"])\napp.include_router(books_router, prefix=\"/api/v1/books\", tags=[\"Books\"])\napp.include_router(members_router, prefix=\"/api/v1/members\", tags=[\"Members\"])\n\n# Define a health check endpoint\n@app.get(\"/health\")\nasync def health_check():\n    return {\"status\": \"ok\"}"
+    },
+    {
+      "file_path": "requirements.txt",
+      "description": "Generated text file",
+      "language": "text",
+      "dependencies": [],
+      "content": "fastapi==0.111.0\nuvicorn[standard]==0.29.0\nsqlalchemy==2.0.30\naiosqlite==0.20.0\nalembic==1.13.1\npydantic>=2.7.0\npydantic-settings==2.2.1\npython-dotenv==1.0.1\nhttpx==0.27.0\npytest==8.2.2\npytest-asyncio==0.23.7\nanyio==4.4.0"
+    },
+    {
+      "file_path": ".env.example",
+      "description": "Generated text file",
+      "language": "text",
+      "dependencies": [],
+      "content": "# Library Management System \u2014 environment configuration\nDATABASE_URL=sqlite+aiosqlite:///./app.db\nSECRET_KEY=change-me-in-production\nDEBUG=false\nAPP_ENV=development\nHOST=0.0.0.0\nPORT=8000"
+    },
+    {
+      "file_path": "app/__init__.py",
+      "description": "Generated python file",
+      "language": "python",
+      "dependencies": [],
+      "content": "\"\"\"Application package.\"\"\""
+    },
+    {
+      "file_path": "app/config.py",
+      "description": "Generated python file",
+      "language": "python",
+      "dependencies": [],
+      "content": "\"\"\"Application configuration via pydantic-settings.\"\"\"\nfrom __future__ import annotations\n\nimport secrets\nfrom functools import lru_cache\n\nfrom pydantic_settings import BaseSettings, SettingsConfigDict\n\n\nclass Settings(BaseSettings):\n    model_config = SettingsConfigDict(\n        env_file=\".env\",\n        env_file_encoding=\"utf-8\",\n        case_sensitive=True,\n        extra=\"ignore\",\n    )\n\n    DATABASE_URL: str = \"sqlite+aiosqlite:///./app.db\"\n    SECRET_KEY: str = secrets.token_hex(32)\n    DEBUG: bool = False\n    APP_ENV: str = \"development\"\n    HOST: str = \"0.0.0.0\"\n    PORT: int = 8000\n\n\n@lru_cache(maxsize=1)\ndef get_settings() -> Settings:\n    return Settings()\n\n\nsettings = get_settings()"
+    },
+    {
+      "file_path": "app/database.py",
+      "description": "Generated python file",
+      "language": "python",
+      "dependencies": [],
+      "content": "\"\"\"Async SQLAlchemy database setup.\"\"\"\nfrom __future__ import annotations\n\nfrom collections.abc import AsyncGenerator\n\nfrom sqlalchemy.ext.asyncio import (\n    AsyncSession,\n    async_sessionmaker,\n    create_async_engine,\n)\nfrom sqlalchemy.orm import DeclarativeBase\n\nfrom app.config import settings\n\nengine = create_async_engine(\n    settings.DATABASE_URL,\n    echo=settings.DEBUG,\n    future=True,\n)\n\nAsyncSessionLocal = async_sessionmaker(\n    engine,\n    class_=AsyncSession,\n    expire_on_commit=False,\n)\n\n\nclass Base(DeclarativeBase):\n    pass\n\n\nasync def get_db() -> AsyncGenerator[AsyncSession, None]:\n    \"\"\"FastAPI dependency that yields a database session.\"\"\"\n    async with AsyncSessionLocal() as session:\n        try:\n            yield session\n            await session.commit()\n        except Exception:\n            await session.rollback()\n            raise\n\n\nasync def init_db() -> None:\n    \"\"\"Create all tables on startup.\"\"\"\n    # Import all models so SQLAlchemy metadata includes them\n    import app.models  # noqa: F401\n    async with engine.begin() as conn:\n        await conn.run_sync(Base.metadata.create_all)"
+    },
+    {
+      "file_path": "app/models/__init__.py",
+      "description": "Generated python file",
+      "language": "python",
+      "dependencies": [],
+      "content": "\"\"\"Import all models so SQLAlchemy metadata includes them.\"\"\"\nfrom app.models.users import Users  # noqa: F401\nfrom app.models.books import Books  # noqa: F401\nfrom app.models.members import Members  # noqa: F401\n\n__all__ = ['Users', 'Books', 'Members']"
+    },
+    {
+      "file_path": "app/schemas/__init__.py",
+      "description": "Generated python file",
+      "language": "python",
+      "dependencies": [],
+      "content": "\"\"\"Export all schemas.\"\"\"\nfrom app.schemas.users import UsersBase, UsersCreate, UsersUpdate, UsersResponse  # noqa: F401\nfrom app.schemas.books import BooksBase, BooksCreate, BooksUpdate, BooksResponse  # noqa: F401\nfrom app.schemas.members import MembersBase, MembersCreate, MembersUpdate, MembersResponse  # noqa: F401"
+    },
+    {
+      "file_path": "app/services/__init__.py",
+      "description": "Generated python file",
+      "language": "python",
+      "dependencies": [],
+      "content": "\"\"\"Export all services.\"\"\"\nfrom app.services.users_service import UsersService  # noqa: F401\nfrom app.services.books_service import BooksService  # noqa: F401\nfrom app.services.members_service import MembersService  # noqa: F401"
+    },
+    {
+      "file_path": "app/routes/__init__.py",
+      "description": "Generated python file",
+      "language": "python",
+      "dependencies": [],
+      "content": "\"\"\"Routes package.\"\"\""
+    },
+    {
+      "file_path": "run.py",
+      "description": "Generated python file",
+      "language": "python",
+      "dependencies": [],
+      "content": "\"\"\"Application entry point.\"\"\"\nimport uvicorn\nfrom app.config import settings\n\nif __name__ == \"__main__\":\n    uvicorn.run(\n        \"app.main:app\",\n        host=settings.HOST,\n        port=settings.PORT,\n        reload=settings.DEBUG,\n    )"
+    },
+    {
+      "file_path": "README_QUICKSTART.md",
+      "description": "Generated markdown file",
+      "language": "markdown",
+      "dependencies": [],
+      "content": "# Library Management System \u2014 Quick Start\n\n## Requirements\nPython 3.11+\n\n## Setup\n```bash\npip install -r requirements.txt\ncp .env.example .env\npython run.py\n```\n\n## API Endpoints\n\nBase URL: `http://localhost:8000/api/v1`\n\n| Method | Path | Description |\n|--------|------|-------------|\n| POST   | `/userss/` | Create |\n| GET    | `/userss/` | List all |\n| GET    | `/userss/{id}` | Get by ID |\n| PUT    | `/userss/{id}` | Update |\n| DELETE | `/userss/{id}` | Delete |\n\n## Interactive Docs\nOpen `http://localhost:8000/docs`"
+    }
+  ]
+}

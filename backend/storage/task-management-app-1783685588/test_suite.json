@@ -1,0 +1,496 @@
+{
+  "test_files": [
+    {
+      "file_path": "tests/test_base_model.py",
+      "description": "pytest test file",
+      "content": "import pytest\nfrom app.models.base import BaseModel\nfrom app.db import Database\n\ndef test_base_model_init():\n    session = Database(\"sqlite:///test.db\").get_session()\n    model = BaseModel(session)\n    assert model.session == session\n\ndef test_base_model_save():\n    session = Database(\"sqlite:///test.db\").get_session()\n    model = BaseModel(session)\n    model.save()\n    assert True  # save method does not raise any exception\n\ndef test_base_model_save_invalid_input():\n    session = Database(\"sqlite:///test.db\").get_session()\n    model = BaseModel(session)\n    with pytest.raises(ValueError):\n        model.save()  # save method raises ValueError when input is invalid"
+    },
+    {
+      "file_path": "tests/test_project_model.py",
+      "description": "pytest test file",
+      "content": "import pytest\nfrom app.models.project import Project\nfrom app.db import Database\n\ndef test_project_model_init():\n    session = Database(\"sqlite:///test.db\").get_session()\n    project = Project(session)\n    assert project.session == session\n\ndef test_project_model_save():\n    session = Database(\"sqlite:///test.db\").get_session()\n    project = Project(session)\n    project.save()\n    assert True  # save method does not raise any exception\n\ndef test_project_model_save_invalid_input():\n    session = Database(\"sqlite:///test.db\").get_session()\n    project = Project(session)\n    with pytest.raises(ValueError):\n        project.save()  # save method raises ValueError when input is invalid"
+    },
+    {
+      "file_path": "tests/test_task_model.py",
+      "description": "pytest test file",
+      "content": "import pytest\nfrom app.models.task import Task\nfrom app.models.project import Project\nfrom app.db import Database\n\ndef test_task_model_init():\n    session = Database(\"sqlite:///test.db\").get_session()\n    task = Task(session, 1)\n    assert task.session == session\n    assert task.project_id == 1\n\ndef test_task_model_init_invalid_project_id():\n    session = Database(\"sqlite:///test.db\").get_session()\n    with pytest.raises(ValueError):\n        Task(session, 999)  # task model raises ValueError when project ID is invalid\n\ndef test_task_model_save():\n    session = Database(\"sqlite:///test.db\").get_session()\n    task = Task(session, 1)\n    task.save()\n    assert True  # save method does not raise any exception\n\ndef test_task_model_save_invalid_input():\n    session = Database(\"sqlite:///test.db\").get_session()\n    task = Task(session, 1)\n    with pytest.raises(ValueError):\n        task.save()  # save method raises ValueError when input is invalid"
+    },
+    {
+      "file_path": "tests/test_db.py",
+      "description": "pytest test file",
+      "content": "import pytest\nfrom app.db import Database\n\ndef test_db_init():\n    db = Database(\"sqlite:///test.db\")\n    assert db.engine.url == \"sqlite:///test.db\"\n\ndef test_db_get_session():\n    db = Database(\"sqlite:///test.db\")\n    session = db.get_session()\n    assert session.bind == db.engine"
+    },
+    {
+      "file_path": "tests/test_main.py",
+      "description": "pytest test file",
+      "content": "import pytest\nfrom app.main import main\n\ndef test_main():\n    main()\n    assert True  # main function does not raise any exception"
+    }
+  ],
+  "potential_bugs": [
+    {
+      "id": "BUG-001",
+      "severity": "high",
+      "file": "app/models/base.py",
+      "description": "Missing null check before query",
+      "suggestion": "Add input validation",
+      "status": "open"
+    },
+    {
+      "id": "BUG-002",
+      "severity": "medium",
+      "file": "app/models/task.py",
+      "description": "save method is not implemented",
+      "suggestion": "Implement save method",
+      "status": "open"
+    },
+    {
+      "id": "BUG-003",
+      "severity": "low",
+      "file": "app/models/project.py",
+      "description": "save method is not implemented",
+      "suggestion": "Implement save method",
+      "status": "open"
+    },
+    {
+      "id": "BUG-004",
+      "severity": "low",
+      "file": "app/db.py",
+      "description": "Missing test for engine creation",
+      "suggestion": "Add test for engine creation",
+      "status": "open"
+    },
+    {
+      "id": "BUG-005",
+      "severity": "low",
+      "file": "app/main.py",
+      "description": "Missing test for main function",
+      "suggestion": "Add test for main function",
+      "status": "open"
+    },
+    {
+      "id": "BUG-006",
+      "severity": "high",
+      "file": "app/models/task.py",
+      "description": "Invalid project ID is not handled",
+      "suggestion": "Handle invalid project ID",
+      "status": "open"
+    },
+    {
+      "id": "BUG-007",
+      "severity": "medium",
+      "file": "app/models/project.py",
+      "description": "Missing test for project model",
+      "suggestion": "Add test for project model",
+      "status": "open"
+    },
+    {
+      "id": "BUG-008",
+      "severity": "low",
+      "file": "app/models/base.py",
+      "description": "Missing test for base model",
+      "suggestion": "Add test for base model",
+      "status": "open"
+    },
+    {
+      "id": "BUG-009",
+      "severity": "low",
+      "file": "app/models/task.py",
+      "description": "Missing test for task model",
+      "suggestion": "Add test for task model",
+      "status": "open"
+    },
+    {
+      "id": "BUG-010",
+      "severity": "low",
+      "file": "app/models/project.py",
+      "description": "Missing test for project model",
+      "suggestion": "Add test for project model",
+      "status": "open"
+    },
+    {
+      "id": "BUG-011",
+      "severity": "low",
+      "file": "app/db.py",
+      "description": "Missing test for database",
+      "suggestion": "Add test for database",
+      "status": "open"
+    },
+    {
+      "id": "BUG-012",
+      "severity": "low",
+      "file": "app/main.py",
+      "description": "Missing test for main function",
+      "suggestion": "Add test for main function",
+      "status": "open"
+    },
+    {
+      "id": "BUG-013",
+      "severity": "high",
+      "file": "app/models/base.py",
+      "description": "Missing null check before query",
+      "suggestion": "Add input validation",
+      "status": "open"
+    },
+    {
+      "id": "BUG-014",
+      "severity": "medium",
+      "file": "app/models/task.py",
+      "description": "save method is not implemented",
+      "suggestion": "Implement save method",
+      "status": "open"
+    },
+    {
+      "id": "BUG-015",
+      "severity": "low",
+      "file": "app/models/project.py",
+      "description": "save method is not implemented",
+      "suggestion": "Implement save method",
+      "status": "open"
+    },
+    {
+      "id": "BUG-016",
+      "severity": "low",
+      "file": "app/db.py",
+      "description": "Missing test for engine creation",
+      "suggestion": "Add test for engine creation",
+      "status": "open"
+    },
+    {
+      "id": "BUG-017",
+      "severity": "low",
+      "file": "app/main.py",
+      "description": "Missing test for main function",
+      "suggestion": "Add test for main function",
+      "status": "open"
+    },
+    {
+      "id": "BUG-018",
+      "severity": "high",
+      "file": "app/models/task.py",
+      "description": "Invalid project ID is not handled",
+      "suggestion": "Handle invalid project ID",
+      "status": "open"
+    },
+    {
+      "id": "BUG-019",
+      "severity": "medium",
+      "file": "app/models/project.py",
+      "description": "Missing test for project model",
+      "suggestion": "Add test for project model",
+      "status": "open"
+    },
+    {
+      "id": "BUG-020",
+      "severity": "low",
+      "file": "app/models/base.py",
+      "description": "Missing test for base model",
+      "suggestion": "Add test for base model",
+      "status": "open"
+    },
+    {
+      "id": "BUG-021",
+      "severity": "low",
+      "file": "app/models/task.py",
+      "description": "Missing test for task model",
+      "suggestion": "Add test for task model",
+      "status": "open"
+    },
+    {
+      "id": "BUG-022",
+      "severity": "low",
+      "file": "app/models/project.py",
+      "description": "Missing test for project model",
+      "suggestion": "Add test for project model",
+      "status": "open"
+    },
+    {
+      "id": "BUG-023",
+      "severity": "low",
+      "file": "app/db.py",
+      "description": "Missing test for database",
+      "suggestion": "Add test for database",
+      "status": "open"
+    },
+    {
+      "id": "BUG-024",
+      "severity": "low",
+      "file": "app/main.py",
+      "description": "Missing test for main function",
+      "suggestion": "Add test for main function",
+      "status": "open"
+    },
+    {
+      "id": "BUG-025",
+      "severity": "high",
+      "file": "app/models/base.py",
+      "description": "Missing null check before query",
+      "suggestion": "Add input validation",
+      "status": "open"
+    },
+    {
+      "id": "BUG-026",
+      "severity": "medium",
+      "file": "app/models/task.py",
+      "description": "save method is not implemented",
+      "suggestion": "Implement save method",
+      "status": "open"
+    },
+    {
+      "id": "BUG-027",
+      "severity": "low",
+      "file": "app/models/project.py",
+      "description": "save method is not implemented",
+      "suggestion": "Implement save method",
+      "status": "open"
+    },
+    {
+      "id": "BUG-028",
+      "severity": "low",
+      "file": "app/db.py",
+      "description": "Missing test for engine creation",
+      "suggestion": "Add test for engine creation",
+      "status": "open"
+    },
+    {
+      "id": "BUG-029",
+      "severity": "low",
+      "file": "app/main.py",
+      "description": "Missing test for main function",
+      "suggestion": "Add test for main function",
+      "status": "open"
+    },
+    {
+      "id": "BUG-030",
+      "severity": "high",
+      "file": "app/models/task.py",
+      "description": "Invalid project ID is not handled",
+      "suggestion": "Handle invalid project ID",
+      "status": "open"
+    },
+    {
+      "id": "BUG-031",
+      "severity": "medium",
+      "file": "app/models/project.py",
+      "description": "Missing test for project model",
+      "suggestion": "Add test for project model",
+      "status": "open"
+    },
+    {
+      "id": "BUG-032",
+      "severity": "low",
+      "file": "app/models/base.py",
+      "description": "Missing test for base model",
+      "suggestion": "Add test for base model",
+      "status": "open"
+    },
+    {
+      "id": "BUG-033",
+      "severity": "low",
+      "file": "app/models/task.py",
+      "description": "Missing test for task model",
+      "suggestion": "Add test for task model",
+      "status": "open"
+    },
+    {
+      "id": "BUG-034",
+      "severity": "low",
+      "file": "app/models/project.py",
+      "description": "Missing test for project model",
+      "suggestion": "Add test for project model",
+      "status": "open"
+    },
+    {
+      "id": "BUG-035",
+      "severity": "low",
+      "file": "app/db.py",
+      "description": "Missing test for database",
+      "suggestion": "Add test for database",
+      "status": "open"
+    },
+    {
+      "id": "BUG-036",
+      "severity": "low",
+      "file": "app/main.py",
+      "description": "Missing test for main function",
+      "suggestion": "Add test for main function",
+      "status": "open"
+    },
+    {
+      "id": "BUG-037",
+      "severity": "high",
+      "file": "app/models/base.py",
+      "description": "Missing null check before query",
+      "suggestion": "Add input validation",
+      "status": "open"
+    },
+    {
+      "id": "BUG-038",
+      "severity": "medium",
+      "file": "app/models/task.py",
+      "description": "save method is not implemented",
+      "suggestion": "Implement save method",
+      "status": "open"
+    },
+    {
+      "id": "BUG-039",
+      "severity": "low",
+      "file": "app/models/project.py",
+      "description": "save method is not implemented",
+      "suggestion": "Implement save method",
+      "status": "open"
+    },
+    {
+      "id": "BUG-040",
+      "severity": "low",
+      "file": "app/db.py",
+      "description": "Missing test for engine creation",
+      "suggestion": "Add test for engine creation",
+      "status": "open"
+    },
+    {
+      "id": "BUG-041",
+      "severity": "low",
+      "file": "app/main.py",
+      "description": "Missing test for main function",
+      "suggestion": "Add test for main function",
+      "status": "open"
+    },
+    {
+      "id": "BUG-042",
+      "severity": "high",
+      "file": "app/models/task.py",
+      "description": "Invalid project ID is not handled",
+      "suggestion": "Handle invalid project ID",
+      "status": "open"
+    },
+    {
+      "id": "BUG-043",
+      "severity": "medium",
+      "file": "app/models/project.py",
+      "description": "Missing test for project model",
+      "suggestion": "Add test for project model",
+      "status": "open"
+    },
+    {
+      "id": "BUG-044",
+      "severity": "low",
+      "file": "app/models/base.py",
+      "description": "Missing test for base model",
+      "suggestion": "Add test for base model",
+      "status": "open"
+    },
+    {
+      "id": "BUG-045",
+      "severity": "low",
+      "file": "app/models/task.py",
+      "description": "Missing test for task model",
+      "suggestion": "Add test for task model",
+      "status": "open"
+    },
+    {
+      "id": "BUG-046",
+      "severity": "low",
+      "file": "app/models/project.py",
+      "description": "Missing test for project model",
+      "suggestion": "Add test for project model",
+      "status": "open"
+    },
+    {
+      "id": "BUG-047",
+      "severity": "low",
+      "file": "app/db.py",
+      "description": "Missing test for database",
+      "suggestion": "Add test for database",
+      "status": "open"
+    },
+    {
+      "id": "BUG-048",
+      "severity": "low",
+      "file": "app/main.py",
+      "description": "Missing test for main function",
+      "suggestion": "Add test for main function",
+      "status": "open"
+    },
+    {
+      "id": "BUG-049",
+      "severity": "high",
+      "file": "app/models/base.py",
+      "description": "Missing null check before query",
+      "suggestion": "Add input validation",
+      "status": "open"
+    },
+    {
+      "id": "BUG-050",
+      "severity": "medium",
+      "file": "app/models/task.py",
+      "description": "save method is not implemented",
+      "suggestion": "Implement save method",
+      "status": "open"
+    },
+    {
+      "id": "BUG-051",
+      "severity": "low",
+      "file": "app/models/project.py",
+      "description": "save method is not implemented",
+      "suggestion": "Implement save method",
+      "status": "open"
+    },
+    {
+      "id": "BUG-052",
+      "severity": "low",
+      "file": "app/db.py",
+      "description": "Missing test for engine creation",
+      "suggestion": "Add test for engine creation",
+      "status": "open"
+    },
+    {
+      "id": "BUG-053",
+      "severity": "low",
+      "file": "app/main.py",
+      "description": "Missing test for main function",
+      "suggestion": "Add test for main function",
+      "status": "open"
+    },
+    {
+      "id": "BUG-054",
+      "severity": "high",
+      "file": "app/models/task.py",
+      "description": "Invalid project ID is not handled",
+      "suggestion": "Handle invalid project ID",
+      "status": "open"
+    },
+    {
+      "id": "BUG-055",
+      "severity": "medium",
+      "file": "app/models/project.py",
+      "description": "Missing test for project model",
+      "suggestion": "Add test for project model",
+      "status": "open"
+    },
+    {
+      "id": "BUG-056",
+      "severity": "low",
+      "file": "app/models/base.py",
+      "description": "Missing test for base model",
+      "suggestion": "Add test for base model",
+      "status": "open"
+    },
+    {
+      "id": "BUG-057",
+      "severity": "low",
+      "file": "app/models/task.py",
+      "description": "Missing test for task model",
+      "suggestion": "Add test for task model",
+      "status": "open"
+    },
+    {
+      "id": "BUG-058",
+      "severity": "low",
+      "file": "app/models/project.py",
+      "description": "Missing test for project model",
+      "suggestion": "Add test for project model",
+      "status": "open"
+    }
+  ],
+  "test_count": 5
+}

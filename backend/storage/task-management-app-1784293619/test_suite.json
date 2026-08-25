@@ -1,0 +1,101 @@
+{
+  "test_files": [
+    {
+      "file_path": "tests/test_users_service.py",
+      "description": "pytest test file",
+      "content": "from app.services import users_service\nfrom app.db import engine\nfrom sqlalchemy.ext.asyncio import AsyncSession\nfrom pytest import fixture\nfrom pytest_mock import mocker\nfrom fastapi.testclient import TestClient\nfrom app.main import app\n\n@fixture\nasync def users_service():\n    async with engine.begin() as conn:\n        await conn.run_sync(\"drop table if exists users\")\n        await conn.run_sync(\"create table users (id serial, username varchar(255), email varchar(255))\")\n    db = AsyncSession(bind=engine)\n    yield users_service.UsersService(db)\n    await db.close()\n\ndef test_get_user(users_service: users_service.UsersService):\n    user = users_service.get_user(1)\n    assert user is None\n\ndef test_get_user_with_id(users_service: users_service.UsersService):\n    async with users_service.db.begin():\n        await users_service.db.execute(\"insert into users (id, username, email) values (1, 'test', 'test@example.com')\")\n    user = await users_service.get_user(1)\n    assert user is not None\n    assert user.id == 1\n    assert user.username == 'test'\n    assert user.email == 'test@example.com'\n\ndef test_get_user_with_invalid_id(users_service: users_service.UsersService):\n    user = await users_service.get_user(100)\n    assert user is None"
+    },
+    {
+      "file_path": "tests/test_teams_service.py",
+      "description": "pytest test file",
+      "content": "from app.services import teams_service\nfrom app.db import engine\nfrom sqlalchemy.ext.asyncio import AsyncSession\nfrom pytest import fixture\nfrom pytest_mock import mocker\nfrom fastapi.testclient import TestClient\nfrom app.main import app\n\n@fixture\nasync def teams_service():\n    async with engine.begin() as conn:\n        await conn.run_sync(\"drop table if exists teams\")\n        await conn.run_sync(\"create table teams (id serial, name varchar(255), description varchar(255))\")\n    db = AsyncSession(bind=engine)\n    yield teams_service.TeamsService(db)\n    await db.close()\n\ndef test_get_team(teams_service: teams_service.TeamsService):\n    team = teams_service.get_team(1)\n    assert team is None\n\ndef test_get_team_with_id(teams_service: teams_service.TeamsService):\n    async with teams_service.db.begin():\n        await teams_service.db.execute(\"insert into teams (id, name, description) values (1, 'test', 'test description')\")\n    team = await teams_service.get_team(1)\n    assert team is not None\n    assert team.id == 1\n    assert team.name == 'test'\n    assert team.description == 'test description'\n\ndef test_get_team_with_invalid_id(teams_service: teams_service.TeamsService):\n    team = await teams_service.get_team(100)\n    assert team is None"
+    },
+    {
+      "file_path": "tests/test_tasks_service.py",
+      "description": "pytest test file",
+      "content": "from app.services import tasks_service\nfrom app.db import engine\nfrom sqlalchemy.ext.asyncio import AsyncSession\nfrom pytest import fixture\nfrom pytest_mock import mocker\nfrom fastapi.testclient import TestClient\nfrom app.main import app\n\n@fixture\nasync def tasks_service():\n    async with engine.begin() as conn:\n        await conn.run_sync(\"drop table if exists tasks\")\n        await conn.run_sync(\"create table tasks (id serial, title varchar(255), description varchar(255), team_id int)\")\n    db = AsyncSession(bind=engine)\n    yield tasks_service.TasksService(db)\n    await db.close()\n\ndef test_get_task(tasks_service: tasks_service.TasksService):\n    task = tasks_service.get_task(1)\n    assert task is None\n\ndef test_get_task_with_id(tasks_service: tasks_service.TasksService):\n    async with tasks_service.db.begin():\n        await tasks_service.db.execute(\"insert into tasks (id, title, description, team_id) values (1, 'test', 'test description', 1)\")\n    task = await tasks_service.get_task(1)\n    assert task is not None\n    assert task.id == 1\n    assert task.title == 'test'\n    assert task.description == 'test description'\n    assert task.team_id == 1\n\ndef test_get_task_with_invalid_id(tasks_service: tasks_service.TasksService):\n    task = await tasks_service.get_task(100)\n    assert task is None"
+    },
+    {
+      "file_path": "tests/test_auth.py",
+      "description": "pytest test file",
+      "content": "from fastapi.testclient import TestClient\nfrom app.main import app\nfrom app.routes import auth_router\nfrom app.config import settings\n\nclient = TestClient(app)\n\ndef test_healthcheck():\n    response = client.get(\"/healthcheck\")\n    assert response.status_code == 200\n    assert response.json() == {\"status\": \"ok\"}\n\ndef test_login():\n    response = client.post(\"/login\", data={\"username\": \"test\", \"password\": \"test\"})\n    assert response.status_code == 200\n\ndef test_get_users():\n    response = client.get(\"/users\")\n    assert response.status_code == 429"
+    },
+    {
+      "file_path": "tests/test_db.py",
+      "description": "pytest test file",
+      "content": "from app.db import get_db\nfrom sqlalchemy.ext.asyncio import AsyncSession\nfrom pytest import fixture\nfrom pytest_mock import mocker\n\n@fixture\nasync def db():\n    db = AsyncSession(bind=engine)\n    yield db\n    await db.close()\n\ndef test_get_db(db):\n    db = await get_db()\n    assert db is not None"
+    },
+    {
+      "file_path": "tests/test_config.py",
+      "description": "pytest test file",
+      "content": "from app.config import settings\n\ndef test_settings():\n    assert settings.RATE_LIMIT == 100"
+    }
+  ],
+  "potential_bugs": [
+    {
+      "id": "BUG-001",
+      "severity": "high",
+      "file": "app/services/users_service.py",
+      "description": "Missing null check before query",
+      "suggestion": "Add input validation",
+      "status": "open"
+    },
+    {
+      "id": "BUG-002",
+      "severity": "medium",
+      "file": "app/routes/auth.py",
+      "description": "No rate limiting",
+      "suggestion": "Add slowapi rate limiter",
+      "status": "open"
+    },
+    {
+      "id": "BUG-003",
+      "severity": "low",
+      "file": "app/services/teams_service.py",
+      "description": "Missing error handling",
+      "suggestion": "Add try-except block",
+      "status": "open"
+    },
+    {
+      "id": "BUG-004",
+      "severity": "low",
+      "file": "app/services/tasks_service.py",
+      "description": "Missing error handling",
+      "suggestion": "Add try-except block",
+      "status": "open"
+    },
+    {
+      "id": "BUG-005",
+      "severity": "low",
+      "file": "app/db.py",
+      "description": "Missing error handling",
+      "suggestion": "Add try-except block",
+      "status": "open"
+    },
+    {
+      "id": "BUG-006",
+      "severity": "low",
+      "file": "app/config.py",
+      "description": "Missing validation",
+      "suggestion": "Add validation for settings",
+      "status": "open"
+    },
+    {
+      "id": "BUG-007",
+      "severity": "low",
+      "file": "app/main.py",
+      "description": "Missing error handling",
+      "suggestion": "Add try-except block",
+      "status": "open"
+    },
+    {
+      "id": "BUG-008",
+      "severity": "low",
+      "file": "app/routes/__init__.py",
+      "description": "Missing error handling",
+      "suggestion": "Add try-except block",
+      "status": "open"
+    }
+  ],
+  "test_count": 6
+}

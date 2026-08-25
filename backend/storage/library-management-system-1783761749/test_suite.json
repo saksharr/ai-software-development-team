@@ -1,0 +1,107 @@
+{
+  "test_files": [
+    {
+      "file_path": "tests/test_book_service.py",
+      "description": "pytest test file",
+      "content": "import pytest\nfrom app.services.book_service import BookService\nfrom app.config import Settings\nfrom app.models.book import Book\nfrom sqlalchemy.ext.asyncio import AsyncSession\nfrom sqlalchemy import create_engine\nfrom sqlalchemy.orm import sessionmaker\n\n@pytest.fixture\ndef db():\n    engine = create_engine(Settings.DATABASE_URL)\n    SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)\n    yield SessionLocal()\n\n@pytest.fixture\ndef book_service(db):\n    async def get_book_service():\n        async with db() as session:\n            return BookService(session)\n    return get_book_service\n\ndef test_get_book(book_service):\n    book_service_obj = book_service()\n    result = book_service_obj.get_book(1)\n    assert result is None\n\ndef test_get_book_with_id(book_service):\n    book_service_obj = book_service()\n    result = book_service_obj.get_book(1)\n    assert result is None\n\ndef test_get_book_with_invalid_id(book_service):\n    book_service_obj = book_service()\n    result = book_service_obj.get_book(-1)\n    assert result is None\n\ndef test_get_book_with_non_integer_id(book_service):\n    book_service_obj = book_service()\n    result = book_service_obj.get_book(\"a\")\n    assert result is None"
+    },
+    {
+      "file_path": "tests/test_config.py",
+      "description": "pytest test file",
+      "content": "import pytest\nfrom app.config import Settings\n\ndef test_settings():\n    settings = Settings()\n    assert settings.API_V1_STR == \"/api/v1\"\n    assert settings.DATABASE_URL\n    assert settings.SECRET_KEY\n    assert settings.ALGORITHM == \"HS256\"\n    assert settings.ACCESS_TOKEN_EXPIRE_MINUTES == 30"
+    },
+    {
+      "file_path": "tests/test_crud_base.py",
+      "description": "pytest test file",
+      "content": "import pytest\nfrom app.crud.base import CRUDBase\nfrom app.models.book import Book\nfrom sqlalchemy.ext.asyncio import AsyncSession\nfrom sqlalchemy import create_engine\nfrom sqlalchemy.orm import sessionmaker\n\n@pytest.fixture\ndef db():\n    engine = create_engine(\"sqlite:///:memory:\")\n    SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)\n    yield SessionLocal()\n\n@pytest.fixture\ndef crud_base(db):\n    async def get_crud_base():\n        async with db() as session:\n            return CRUDBase(Book, session)\n    return get_crud_base\n\ndef test_get_crud_base(crud_base):\n    crud_base_obj = crud_base()\n    result = crud_base_obj.get(1)\n    assert result is None\n\ndef test_get_crud_base_with_id(crud_base):\n    crud_base_obj = crud_base()\n    result = crud_base_obj.get(1)\n    assert result is None\n\ndef test_get_crud_base_with_invalid_id(crud_base):\n    crud_base_obj = crud_base()\n    result = crud_base_obj.get(-1)\n    assert result is None\n\ndef test_get_crud_base_with_non_integer_id(crud_base):\n    crud_base_obj = crud_base()\n    result = crud_base_obj.get(\"a\")\n    assert result is None"
+    },
+    {
+      "file_path": "tests/test_models_book.py",
+      "description": "pytest test file",
+      "content": "import pytest\nfrom app.models.book import Book\n\ndef test_book_to_dict():\n    book = Book(id=1, title=\"Test Book\", author=\"Test Author\")\n    result = book.to_dict()\n    assert result == {\"id\": 1, \"title\": \"Test Book\", \"author\": \"Test Author\"}"
+    }
+  ],
+  "potential_bugs": [
+    {
+      "id": "BUG-001",
+      "severity": "high",
+      "file": "app/services/book_service.py",
+      "description": "Missing null check before query",
+      "suggestion": "Add input validation",
+      "status": "open"
+    },
+    {
+      "id": "BUG-002",
+      "severity": "medium",
+      "file": "app/crud/base.py",
+      "description": "No error handling in get method",
+      "suggestion": "Add try-except block",
+      "status": "open"
+    },
+    {
+      "id": "BUG-003",
+      "severity": "low",
+      "file": "app/models/book.py",
+      "description": "Missing type hint for to_dict method",
+      "suggestion": "Add type hint for return value",
+      "status": "open"
+    },
+    {
+      "id": "BUG-004",
+      "severity": "high",
+      "file": "app/config.py",
+      "description": "Missing validation for environment variables",
+      "suggestion": "Add validation for environment variables",
+      "status": "open"
+    },
+    {
+      "id": "BUG-005",
+      "severity": "medium",
+      "file": "app/crud/base.py",
+      "description": "No support for async delete method",
+      "suggestion": "Add async delete method",
+      "status": "open"
+    },
+    {
+      "id": "BUG-006",
+      "severity": "low",
+      "file": "app/models/book.py",
+      "description": "Missing docstring for Book model",
+      "suggestion": "Add docstring for Book model",
+      "status": "open"
+    },
+    {
+      "id": "BUG-007",
+      "severity": "high",
+      "file": "app/services/book_service.py",
+      "description": "No support for async create method",
+      "suggestion": "Add async create method",
+      "status": "open"
+    },
+    {
+      "id": "BUG-008",
+      "severity": "medium",
+      "file": "app/crud/base.py",
+      "description": "No support for async update method",
+      "suggestion": "Add async update method",
+      "status": "open"
+    },
+    {
+      "id": "BUG-009",
+      "severity": "low",
+      "file": "app/models/book.py",
+      "description": "Missing type hint for Book model",
+      "suggestion": "Add type hint for Book model",
+      "status": "open"
+    },
+    {
+      "id": "BUG-010",
+      "severity": "high",
+      "file": "app/config.py",
+      "description": "No support for loading environment variables from .env file",
+      "suggestion": "Add support for loading environment variables from .env file",
+      "status": "open"
+    }
+  ],
+  "test_count": 4
+}

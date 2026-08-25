@@ -1,0 +1,85 @@
+{
+  "test_files": [
+    {
+      "file_path": "tests/test_models/test_member.py",
+      "description": "pytest test file",
+      "content": "from unittest.mock import patch\nfrom app.models.member import Member\nfrom app.database import engine\nfrom sqlalchemy import create_engine\nfrom sqlalchemy.orm import sessionmaker\nfrom sqlalchemy.exc import IntegrityError\nfrom pytest import raises\n\ndef test_member_repr():\n    member = Member(id=1, name=\"John Doe\", email=\"john@example.com\")\n    assert str(member) == \"Member(id=1, name='John Doe', email='john@example.com')\"\n\ndef test_member_init():\n    member = Member(id=1, name=\"John Doe\", email=\"john@example.com\")\n    assert member.id == 1\n    assert member.name == \"John Doe\"\n    assert member.email == \"john@example.com\"\n\ndef test_member_init_without_id():\n    with raises(IntegrityError):\n        Member(name=\"John Doe\", email=\"john@example.com\")\n\ndef test_member_init_without_name():\n    with raises(IntegrityError):\n        Member(id=1, email=\"john@example.com\")\n\ndef test_member_init_without_email():\n    with raises(IntegrityError):\n        Member(id=1, name=\"John Doe\")\n\ndef test_member_save():\n    member = Member(id=1, name=\"John Doe\", email=\"john@example.com\")\n    session = sessionmaker(bind=engine)()\n    session.add(member)\n    session.commit()\n    assert session.query(Member).filter_by(id=1).first() == member\n\ndef test_member_save_duplicate():\n    member = Member(id=1, name=\"John Doe\", email=\"john@example.com\")\n    session = sessionmaker(bind=engine)()\n    session.add(member)\n    session.commit()\n    with raises(IntegrityError):\n        session.add(member)\n\ndef test_member_delete():\n    member = Member(id=1, name=\"John Doe\", email=\"john@example.com\")\n    session = sessionmaker(bind=engine)()\n    session.add(member)\n    session.commit()\n    session.query(Member).filter_by(id=1).delete()\n    session.commit()\n    assert session.query(Member).filter_by(id=1).first() is None"
+    },
+    {
+      "file_path": "tests/test_database/test_database.py",
+      "description": "pytest test file",
+      "content": "from app.database import engine\nfrom sqlalchemy import create_engine\nfrom sqlalchemy.orm import sessionmaker\nfrom pytest import raises\n\ndef test_engine():\n    assert engine is not None\n\ndef test_sessionmaker():\n    Session = sessionmaker(bind=engine)\n    assert Session is not None\n\ndef test_create_session():\n    Session = sessionmaker(bind=engine)\n    session = Session()\n    assert session is not None\n\ndef test_close_session():\n    Session = sessionmaker(bind=engine)\n    session = Session()\n    session.close()\n    assert session is None"
+    },
+    {
+      "file_path": "tests/test_services/test_user_service.py",
+      "description": "pytest test file",
+      "content": "from app.services.user_service import UserService\nfrom app.models.member import Member\nfrom app.database import engine\nfrom sqlalchemy import create_engine\nfrom sqlalchemy.orm import sessionmaker\nfrom pytest import raises\n\ndef test_user_service_init():\n    user_service = UserService()\n    assert user_service is not None\n\ndef test_user_service_get_member():\n    user_service = UserService()\n    member = Member(id=1, name=\"John Doe\", email=\"john@example.com\")\n    session = sessionmaker(bind=engine)()\n    session.add(member)\n    session.commit()\n    assert user_service.get_member(1) == member\n\ndef test_user_service_get_member_not_found():\n    user_service = UserService()\n    assert user_service.get_member(1) is None\n\ndef test_user_service_create_member():\n    user_service = UserService()\n    member = Member(id=1, name=\"John Doe\", email=\"john@example.com\")\n    session = sessionmaker(bind=engine)()\n    session.add(member)\n    session.commit()\n    assert user_service.create_member(member) == member\n\ndef test_user_service_create_member_duplicate():\n    user_service = UserService()\n    member = Member(id=1, name=\"John Doe\", email=\"john@example.com\")\n    session = sessionmaker(bind=engine)()\n    session.add(member)\n    session.commit()\n    with raises(IntegrityError):\n        user_service.create_member(member)"
+    },
+    {
+      "file_path": "tests/test_services/test_book_service.py",
+      "description": "pytest test file",
+      "content": "from app.services.book_service import BookService\nfrom app.models.book import Book\nfrom app.database import engine\nfrom sqlalchemy import create_engine\nfrom sqlalchemy.orm import sessionmaker\nfrom pytest import raises\n\ndef test_book_service_init():\n    book_service = BookService()\n    assert book_service is not None\n\ndef test_book_service_get_book():\n    book_service = BookService()\n    book = Book(id=1, title=\"Book Title\", author=\"Author Name\")\n    session = sessionmaker(bind=engine)()\n    session.add(book)\n    session.commit()\n    assert book_service.get_book(1) == book\n\ndef test_book_service_get_book_not_found():\n    book_service = BookService()\n    assert book_service.get_book(1) is None\n\ndef test_book_service_create_book():\n    book_service = BookService()\n    book = Book(id=1, title=\"Book Title\", author=\"Author Name\")\n    session = sessionmaker(bind=engine)()\n    session.add(book)\n    session.commit()\n    assert book_service.create_book(book) == book\n\ndef test_book_service_create_book_duplicate():\n    book_service = BookService()\n    book = Book(id=1, title=\"Book Title\", author=\"Author Name\")\n    session = sessionmaker(bind=engine)()\n    session.add(book)\n    session.commit()\n    with raises(IntegrityError):\n        book_service.create_book(book)"
+    },
+    {
+      "file_path": "tests/test_routes/test_auth.py",
+      "description": "pytest test file",
+      "content": "from app.routes.auth import AuthRoute\nfrom app.services.user_service import UserService\nfrom app.database import engine\nfrom sqlalchemy import create_engine\nfrom sqlalchemy.orm import sessionmaker\nfrom pytest import raises\n\ndef test_auth_route_init():\n    auth_route = AuthRoute()\n    assert auth_route is not None\n\ndef test_auth_route_login():\n    auth_route = AuthRoute()\n    user_service = UserService()\n    member = Member(id=1, name=\"John Doe\", email=\"john@example.com\")\n    session = sessionmaker(bind=engine)()\n    session.add(member)\n    session.commit()\n    assert auth_route.login(member) == member\n\ndef test_auth_route_login_not_found():\n    auth_route = AuthRoute()\n    assert auth_route.login(None) is None\n\ndef test_auth_route_register():\n    auth_route = AuthRoute()\n    member = Member(id=1, name=\"John Doe\", email=\"john@example.com\")\n    session = sessionmaker(bind=engine)()\n    session.add(member)\n    session.commit()\n    assert auth_route.register(member) == member\n\ndef test_auth_route_register_duplicate():\n    auth_route = AuthRoute()\n    member = Member(id=1, name=\"John Doe\", email=\"john@example.com\")\n    session = sessionmaker(bind=engine)()\n    session.add(member)\n    session.commit()\n    with raises(IntegrityError):\n        auth_route.register(member)"
+    },
+    {
+      "file_path": "tests/test_routes/test_book.py",
+      "description": "pytest test file",
+      "content": "from app.routes.book import BookRoute\nfrom app.services.book_service import BookService\nfrom app.database import engine\nfrom sqlalchemy import create_engine\nfrom sqlalchemy.orm import sessionmaker\nfrom pytest import raises\n\ndef test_book_route_init():\n    book_route = BookRoute()\n    assert book_route is not None\n\ndef test_book_route_get_book():\n    book_route = BookRoute()\n    book = Book(id=1, title=\"Book Title\", author=\"Author Name\")\n    session = sessionmaker(bind=engine)()\n    session.add(book)\n    session.commit()\n    assert book_route.get_book(1) == book\n\ndef test_book_route_get_book_not_found():\n    book_route = BookRoute()\n    assert book_route.get_book(1) is None\n\ndef test_book_route_create_book():\n    book_route = BookRoute()\n    book = Book(id=1, title=\"Book Title\", author=\"Author Name\")\n    session = sessionmaker(bind=engine)()\n    session.add(book)\n    session.commit()\n    assert book_route.create_book(book) == book\n\ndef test_book_route_create_book_duplicate():\n    book_route = BookRoute()\n    book = Book(id=1, title=\"Book Title\", author=\"Author Name\")\n    session = sessionmaker(bind=engine)()\n    session.add(book)\n    session.commit()\n    with raises(IntegrityError):\n        book_route.create_book(book)"
+    }
+  ],
+  "potential_bugs": [
+    {
+      "id": "BUG-001",
+      "severity": "high",
+      "file": "app/models/member.py",
+      "description": "Missing null check before query",
+      "suggestion": "Add input validation",
+      "status": "open"
+    },
+    {
+      "id": "BUG-002",
+      "severity": "medium",
+      "file": "app/routes/auth.py",
+      "description": "No rate limiting",
+      "suggestion": "Add slowapi rate limiter",
+      "status": "open"
+    },
+    {
+      "id": "BUG-003",
+      "severity": "low",
+      "file": "app/services/user_service.py",
+      "description": "Missing error handling",
+      "suggestion": "Add try-except block",
+      "status": "open"
+    },
+    {
+      "id": "BUG-004",
+      "severity": "low",
+      "file": "app/services/book_service.py",
+      "description": "Missing error handling",
+      "suggestion": "Add try-except block",
+      "status": "open"
+    },
+    {
+      "id": "BUG-005",
+      "severity": "low",
+      "file": "app/routes/book.py",
+      "description": "No validation for book title and author",
+      "suggestion": "Add input validation",
+      "status": "open"
+    },
+    {
+      "id": "BUG-006",
+      "severity": "low",
+      "file": "app/routes/auth.py",
+      "description": "No validation for member email",
+      "suggestion": "Add input validation",
+      "status": "open"
+    }
+  ],
+  "test_count": 6
+}

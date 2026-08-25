@@ -1,0 +1,38 @@
+{
+  "agent": "DeveloperAgent",
+  "project_name": "Library Management System",
+  "total_files_generated": 4,
+  "elapsed_seconds": 125.04,
+  "implementation_notes": [],
+  "missing_information": [],
+  "files": [
+    {
+      "file_path": "app/services/user_service.py",
+      "description": "Generated python file",
+      "language": "python",
+      "dependencies": [],
+      "content": "from fastapi import HTTPException\nfrom sqlalchemy import select\nfrom sqlalchemy.orm import Session\nfrom app import crud, models, schemas\nfrom app.core import security\n\ndef get_user(db: Session, user_id: int):\n    \"\"\"\n    Retrieves a user by ID.\n\n    Args:\n    - db: The database session.\n    - user_id: The ID of the user to retrieve.\n\n    Returns:\n    - The user object if found, otherwise None.\n    \"\"\"\n    # Add null check before query\n    if not user_id:\n        raise HTTPException(status_code=400, detail=\"User ID is required\")\n    \n    query = select(models.User).where(models.User.id == user_id)\n    return db.execute(query).scalar()\n\ndef get_users(db: Session, skip: int = 0, limit: int = 100):\n    \"\"\"\n    Retrieves a list of users.\n\n    Args:\n    - db: The database session.\n    - skip: The number of users to skip.\n    - limit: The maximum number of users to return.\n\n    Returns:\n    - A list of user objects.\n    \"\"\"\n    query = select(models.User).offset(skip).limit(limit)\n    return db.execute(query).scalars().all()\n\ndef create_user(db: Session, user: schemas.UserCreate):\n    \"\"\"\n    Creates a new user.\n\n    Args:\n    - db: The database session.\n    - user: The user object to create.\n\n    Returns:\n    - The created user object.\n    \"\"\"\n    db_user = models.User(**user.dict())\n    db.add(db_user)\n    db.commit()\n    db.refresh(db_user)\n    return db_user"
+    },
+    {
+      "file_path": "app/routes/auth.py",
+      "description": "Generated python file",
+      "language": "python",
+      "dependencies": [],
+      "content": "from fastapi import Depends, HTTPException, status\nfrom fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm\nfrom app import crud, models, schemas\nfrom app.core import security\nfrom app.services import user_service\nfrom pydantic import BaseModel\nfrom typing import Optional\n\nclass Token(BaseModel):\n    access_token: str\n    token_type: str\n\nclass TokenData(BaseModel):\n    email: Optional[str] = None\n\noauth2_scheme = OAuth2PasswordBearer(tokenUrl=\"token\")\n\ndef get_current_user(db: Session = Depends(database.session), token: str = Depends(oauth2_scheme)):\n    \"\"\"\n    Retrieves the current user.\n\n    Args:\n    - db: The database session.\n    - token: The authentication token.\n\n    Returns:\n    - The current user object.\n    \"\"\"\n    credentials_exception = HTTPException(\n        status_code=status.HTTP_401_UNAUTHORIZED,\n        detail=\"Could not validate credentials\",\n        headers={\"WWW-Authenticate\": \"Bearer\"},\n    )\n    try:\n        payload = security.jwt_decode_token(token)\n        email: str = payload.get(\"sub\")\n        if email is None:\n            raise credentials_exception\n        token_data = TokenData(email=email)\n    except:\n        raise credentials_exception\n    user = user_service.get_user(db, token_data.email)\n    if user is None:\n        raise credentials_exception\n    return user\n\ndef get_current_active_user(current_user: models.User = Depends(get_current_user)):\n    \"\"\"\n    Retrieves the current active user.\n\n    Args:\n    - current_user: The current user object.\n\n    Returns:\n    - The current active user object.\n    \"\"\"\n    return current_user\n\n# Add rate limiting\nfrom ratelimit import limits, sleep_and_retry\n@sleep_and_retry\n@limits(calls=5, period=60)\nasync def get_current_active_user(current_user: models.User = Depends(get_current_user)):\n    \"\"\"\n    Retrieves the current active user.\n\n    Args:\n    - current_user: The current user object.\n\n    Returns:\n    - The current active user object.\n    \"\"\"\n    return current_user"
+    },
+    {
+      "file_path": "app/core/security.py",
+      "description": "Generated python file",
+      "language": "python",
+      "dependencies": [],
+      "content": "from fastapi import Depends, HTTPException\nfrom fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm\nfrom jose import jwt\nfrom pydantic import BaseModel\nfrom typing import Optional\n\nclass Token(BaseModel):\n    access_token: str\n    token_type: str\n\nclass TokenData(BaseModel):\n    email: Optional[str] = None\n\noauth2_scheme = OAuth2PasswordBearer(tokenUrl=\"token\")\n\ndef jwt_decode_token(token: str):\n    \"\"\"\n    Decodes a JWT token.\n\n    Args:\n    - token: The JWT token to decode.\n\n    Returns:\n    - The decoded token data.\n    \"\"\"\n    try:\n        payload = jwt.decode(token, \"secret_key\", algorithms=[\"HS256\"])\n        return payload\n    except:\n        raise HTTPException(status_code=400, detail=\"Invalid token\")\n\ndef jwt_encode_token(data: dict, expires_delta: timedelta):\n    \"\"\"\n    Encodes a JWT token.\n\n    Args:\n    - data: The data to encode.\n    - expires_delta: The expiration time.\n\n    Returns:\n    - The encoded token.\n    \"\"\"\n    to_encode = data.copy()\n    expire = datetime.utcnow() + expires_delta\n    to_encode.update({\"exp\": expire})\n    encoded_jwt = jwt.encode(to_encode, \"secret_key\", algorithm=\"HS256\")\n    return encoded_jwt"
+    },
+    {
+      "file_path": "app/core/security.py (updated)",
+      "description": "Generated text file",
+      "language": "text",
+      "dependencies": [],
+      "content": "from fastapi import Depends, HTTPException\nfrom fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm\nfrom jose import jwt\nfrom pydantic import BaseModel\nfrom typing import Optional\nfrom datetime import datetime, timedelta\n\nclass Token(BaseModel):\n    access_token: str\n    token_type: str\n\nclass TokenData(BaseModel):\n    email: Optional[str] = None\n\noauth2_scheme = OAuth2PasswordBearer(tokenUrl=\"token\")\n\ndef jwt_decode_token(token: str):\n    \"\"\"\n    Decodes a JWT token.\n\n    Args:\n    - token: The JWT token to decode.\n\n    Returns:\n    - The decoded token data.\n    \"\"\"\n    try:\n        payload = jwt.decode(token, \"secret_key\", algorithms=[\"HS256\"])\n        return payload\n    except:\n        raise HTTPException(status_code=400, detail=\"Invalid token\")\n\ndef jwt_encode_token(data: dict, expires_delta: timedelta):\n    \"\"\"\n    Encodes a JWT token.\n\n    Args:\n    - data: The data to encode.\n    - expires_delta: The expiration time.\n\n    Returns:\n    - The encoded token.\n    \"\"\"\n    to_encode = data.copy()\n    expire = datetime.utcnow() + expires_delta\n    to_encode.update({\"exp\": expire})\n    encoded_jwt = jwt.encode(to_encode, \"secret_key\", algorithm=\"HS256\")\n    return encoded_jwt"
+    }
+  ]
+}

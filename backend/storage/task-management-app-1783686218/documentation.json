@@ -1,0 +1,63 @@
+{
+  "agent": "DocsAgent",
+  "project_name": "Task Management App",
+  "total_documents_generated": 4,
+  "elapsed_seconds": 5.88,
+  "assumptions": [],
+  "warnings": [],
+  "documents": [
+    {
+      "document_type": "readme",
+      "file_name": "README.md",
+      "title": "Task Management App",
+      "content": "# Task Management App\n=====================\n\nTask Management App is a web-based application designed to help teams manage and track tasks and projects. The application enables users to create projects, tasks, and subtasks, assign due dates, set priority levels, and collaborate with team members through comments and file attachments.\n\n## Features\n\n- Create projects, tasks, and subtasks\n- Assign due dates and set priority levels\n- Collaborate with team members through comments and file attachments\n- Email notifications\n- REST API for integration with other systems\n\n## Getting Started\n\nTo get started with Task Management App, follow these steps:\n\n1. Clone the repository using `git clone https://github.com/your-username/task-management-app.git`\n2. Install the required dependencies using `pip install -r requirements.txt`\n3. Run the application using `uvicorn main:app --host 0.0.0.0 --port 8000`\n4. Access the application at `http://localhost:8000`\n\n## Contributing\n\nContributions to Task Management App are welcome. To contribute, follow these steps:\n\n1. Fork the repository\n2. Create a new branch for your feature or bug fix\n3. Commit your changes and push them to your branch\n4. Open a pull request to merge your changes into the main branch\n\n###",
+      "word_count_estimate": 186,
+      "sections_covered": [
+        "Features",
+        "Getting Started",
+        "Contributing"
+      ]
+    },
+    {
+      "document_type": "installation",
+      "file_name": "INSTALLATION_GUIDE.md",
+      "title": "Installation Guide",
+      "content": "# Installation Guide\n=====================\n\nThis guide will walk you through the process of installing and setting up Task Management App.\n\n## Prerequisites\n\n- Python 3.9 or later\n- pip\n- git\n\n## Installation\n\n1. Clone the repository using `git clone https://github.com/your-username/task-management-app.git`\n2. Install the required dependencies using `pip install -r requirements.txt`\n3. Create a new database using `sqlite3 task_management_app.db`\n4. Run the application using `uvicorn main:app --host 0.0.0.0 --port 8000`\n\n## Configuration\n\nTask Management App uses a configuration file located at `config.py`. This file contains the database connection settings and other application-wide settings.\n\n## Running the Application\n\nTo run the application, use the following command:\n\n`uvicorn main:app --host 0.0.0.0 --port 8000`\n\n## Testing\n\nTo run the tests, use the following command:\n\n`pytest`\n\n###",
+      "word_count_estimate": 123,
+      "sections_covered": [
+        "Prerequisites",
+        "Installation",
+        "Configuration",
+        "Running the Application",
+        "Testing"
+      ]
+    },
+    {
+      "document_type": "api_reference",
+      "file_name": "API_REFERENCE.md",
+      "title": "API Reference",
+      "content": "# API Reference\n=====================\n\nTask Management App provides a REST API for integration with other systems. This API reference will guide you through the available endpoints and their usage.\n\n## Endpoints\n\n### Projects\n\n- **GET /projects**: Retrieves a list of all projects\n- **POST /projects**: Creates a new project\n- **GET /projects/{project_id}**: Retrieves a project by ID\n- **PUT /projects/{project_id}**: Updates a project\n- **DELETE /projects/{project_id}**: Deletes a project\n\n### Tasks\n\n- **GET /tasks**: Retrieves a list of all tasks\n- **POST /tasks**: Creates a new task\n- **GET /tasks/{task_id}**: Retrieves a task by ID\n- **PUT /tasks/{task_id}**: Updates a task\n- **DELETE /tasks/{task_id}**: Deletes a task\n\n### Subtasks\n\n- **GET /subtasks**: Retrieves a list of all subtasks\n- **POST /subtasks**: Creates a new subtask\n- **GET /subtasks/{subtask_id}**: Retrieves a subtask by ID\n- **PUT /subtasks/{subtask_id}**: Updates a subtask\n- **DELETE /subtasks/{subtask_id}**: Deletes a subtask\n\n## Request and Response Formats\n\nTask Management App uses JSON as the request and response format. All requests and responses should be in JSON format.\n\n## Authentication\n\nTask Management App uses JSON Web Tokens (JWT) for authentication. To authenticate, send a `Authorization` header with a valid JWT token.\n\n###",
+      "word_count_estimate": 194,
+      "sections_covered": [
+        "Endpoints",
+        "Request and Response Formats",
+        "Authentication"
+      ]
+    },
+    {
+      "document_type": "developer_guide",
+      "file_name": "DEVELOPER_GUIDE.md",
+      "title": "Developer Guide",
+      "content": "# Developer Guide\n=====================\n\nThis guide will walk you through the process of developing and contributing to Task Management App.\n\n## Project Structure\n\nTask Management App follows a standard project structure. The main components of the project are:\n\n- **app**: Contains the application code\n- **tests**: Contains the test code\n- **config**: Contains the configuration file\n- **requirements.txt**: Contains the dependencies required by the project\n\n## Development Environment\n\nTo develop Task Management App, you will need to have the following tools installed:\n\n- Python 3.9 or later\n- pip\n- git\n- pytest\n- mypy\n- black\n\n## Testing\n\nTask Management App uses pytest for testing. To run the tests, use the following command:\n\n`pytest`\n\n## Code Analysis\n\nTask Management App uses mypy for code analysis. To run the code analysis, use the following command:\n\n`mypy`\n\n## Code Style\n\nTask Management App uses black for code style checking. To run the code style checking, use the following command:\n\n`black`\n\n## Contributing\n\nContributions to Task Management App are welcome. To contribute, follow these steps:\n\n1. Fork the repository\n2. Create a new branch for your feature or bug fix\n3. Commit your changes and push them to your branch\n4. Open a pull request to merge your changes into the main branch",
+      "word_count_estimate": 211,
+      "sections_covered": [
+        "Project Structure",
+        "Development Environment",
+        "Testing",
+        "Code Analysis",
+        "Code Style",
+        "Contributing"
+      ]
+    }
+  ]
+}

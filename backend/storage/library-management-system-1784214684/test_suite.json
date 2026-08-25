@@ -1,0 +1,91 @@
+{
+  "test_files": [
+    {
+      "file_path": "tests/test_user_service.py",
+      "description": "pytest test file",
+      "content": "from app.services import user_service\nfrom app import crud, models, schemas\nfrom fastapi.testclient import TestClient\nfrom app.main import app\nfrom sqlalchemy import create_engine\nfrom sqlalchemy.orm import sessionmaker\nfrom sqlalchemy.ext.declarative import declarative_base\nfrom datetime import datetime, timedelta\nimport pytest\nfrom jose import jwt\n\nengine = create_engine(\"sqlite:///:memory:\")\nSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)\nBase = declarative_base()\n\n@pytest.fixture\ndef db():\n    Base.metadata.create_all(engine)\n    db = SessionLocal()\n    yield db\n    db.close()\n\ndef test_get_user(db):\n    user = models.User(id=1, email=\"test@example.com\", password=\"password\")\n    db.add(user)\n    db.commit()\n    result = user_service.get_user(db, 1)\n    assert result.email == \"test@example.com\"\n\ndef test_get_user_not_found(db):\n    result = user_service.get_user(db, 1)\n    assert result is None\n\ndef test_get_user_invalid_id(db):\n    with pytest.raises(Exception):\n        user_service.get_user(db, None)\n\ndef test_get_users(db):\n    users = [models.User(id=1, email=\"test1@example.com\", password=\"password\"),\n             models.User(id=2, email=\"test2@example.com\", password=\"password\")]\n    for user in users:\n        db.add(user)\n    db.commit()\n    result = user_service.get_users(db)\n    assert len(result) == 2\n\ndef test_create_user(db):\n    user = schemas.UserCreate(email=\"test@example.com\", password=\"password\")\n    result = user_service.create_user(db, user)\n    assert result.email == \"test@example.com\""
+    },
+    {
+      "file_path": "tests/test_auth.py",
+      "description": "pytest test file",
+      "content": "from app.routes import auth\nfrom app import crud, models, schemas\nfrom fastapi.testclient import TestClient\nfrom app.main import app\nfrom sqlalchemy import create_engine\nfrom sqlalchemy.orm import sessionmaker\nfrom sqlalchemy.ext.declarative import declarative_base\nfrom datetime import datetime, timedelta\nimport pytest\nfrom jose import jwt\n\nengine = create_engine(\"sqlite:///:memory:\")\nSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)\nBase = declarative_base()\n\n@pytest.fixture\ndef db():\n    Base.metadata.create_all(engine)\n    db = SessionLocal()\n    yield db\n    db.close()\n\ndef test_get_current_user(db):\n    user = models.User(id=1, email=\"test@example.com\", password=\"password\")\n    db.add(user)\n    db.commit()\n    token = jwt_encode_token({\"sub\": \"test@example.com\"}, timedelta(minutes=30))\n    result = auth.get_current_user(db, token)\n    assert result.email == \"test@example.com\"\n\ndef test_get_current_user_invalid_token(db):\n    with pytest.raises(Exception):\n        auth.get_current_user(db, \"invalid_token\")\n\ndef test_get_current_user_expired_token(db):\n    token = jwt_encode_token({\"sub\": \"test@example.com\"}, timedelta(minutes=-30))\n    with pytest.raises(Exception):\n        auth.get_current_user(db, token)"
+    },
+    {
+      "file_path": "tests/test_security.py",
+      "description": "pytest test file",
+      "content": "from app.core import security\nfrom fastapi.testclient import TestClient\nfrom app.main import app\nimport pytest\nfrom jose import jwt\n\ndef test_jwt_decode_token():\n    token = jwt_encode_token({\"sub\": \"test@example.com\"}, timedelta(minutes=30))\n    result = security.jwt_decode_token(token)\n    assert result[\"sub\"] == \"test@example.com\"\n\ndef test_jwt_decode_token_invalid_token():\n    with pytest.raises(Exception):\n        security.jwt_decode_token(\"invalid_token\")\n\ndef test_jwt_encode_token():\n    result = security.jwt_encode_token({\"sub\": \"test@example.com\"}, timedelta(minutes=30))\n    assert isinstance(result, str)"
+    },
+    {
+      "file_path": "tests/test_main.py",
+      "description": "pytest test file",
+      "content": "from app.main import app\nfrom fastapi.testclient import TestClient\nfrom sqlalchemy import create_engine\nfrom sqlalchemy.orm import sessionmaker\nfrom sqlalchemy.ext.declarative import declarative_base\nfrom datetime import datetime, timedelta\nimport pytest\nfrom jose import jwt\n\nengine = create_engine(\"sqlite:///:memory:\")\nSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)\nBase = declarative_base()\n\n@pytest.fixture\ndef db():\n    Base.metadata.create_all(engine)\n    db = SessionLocal()\n    yield db\n    db.close()\n\ndef test_app():\n    client = TestClient(app)\n    response = client.get(\"/\")\n    assert response.status_code == 200"
+    }
+  ],
+  "potential_bugs": [
+    {
+      "id": "BUG-001",
+      "severity": "high",
+      "file": "app/services/user_service.py",
+      "description": "Missing null check before query",
+      "suggestion": "Add input validation",
+      "status": "open"
+    },
+    {
+      "id": "BUG-002",
+      "severity": "medium",
+      "file": "app/routes/auth.py",
+      "description": "No rate limiting",
+      "suggestion": "Add slowapi rate limiter",
+      "status": "open"
+    },
+    {
+      "id": "BUG-003",
+      "severity": "low",
+      "file": "app/core/security.py",
+      "description": "Missing error handling in jwt_decode_token",
+      "suggestion": "Add try-except block",
+      "status": "open"
+    },
+    {
+      "id": "BUG-004",
+      "severity": "low",
+      "file": "app/main.py",
+      "description": "Missing error handling in app",
+      "suggestion": "Add try-except block",
+      "status": "open"
+    },
+    {
+      "id": "BUG-005",
+      "severity": "low",
+      "file": "app/main.py",
+      "description": "Missing database connection setup",
+      "suggestion": "Add database connection setup",
+      "status": "open"
+    },
+    {
+      "id": "BUG-006",
+      "severity": "low",
+      "file": "app/main.py",
+      "description": "Missing database teardown",
+      "suggestion": "Add database teardown",
+      "status": "open"
+    },
+    {
+      "id": "BUG-007",
+      "severity": "low",
+      "file": "app/main.py",
+      "description": "Missing test client setup",
+      "suggestion": "Add test client setup",
+      "status": "open"
+    },
+    {
+      "id": "BUG-008",
+      "severity": "low",
+      "file": "app/main.py",
+      "description": "Missing test client teardown",
+      "suggestion": "Add test client teardown",
+      "status": "open"
+    }
+  ],
+  "test_count": 4
+}

@@ -1,0 +1,61 @@
+{
+  "agent": "DocsAgent",
+  "project_name": "Task Management App",
+  "total_documents_generated": 4,
+  "elapsed_seconds": 17.0,
+  "assumptions": [],
+  "warnings": [],
+  "documents": [
+    {
+      "document_type": "readme",
+      "file_name": "README.md",
+      "title": "Task Management App",
+      "content": "# Task Management App\n=====================\n\nTable of Contents\n-----------------\n\n* [Overview](#overview)\n* [Requirements](#requirements)\n* [Installation](#installation)\n* [Usage](#usage)\n* [Contributing](#contributing)\n* [License](#license)\n\n## Overview\n------------\n\nThe Task Management App is a web-based application designed to help teams manage and collaborate on tasks, projects, and subtasks. The application will provide features for task creation, assignment, due dates, priority levels, comments, file attachments, and progress tracking. Additionally, it will include email notifications and a REST API for integration with other systems.\n\n## Requirements\n------------\n\n### Prerequisites\n\n* Python 3.9+\n* pip\n* FastAPI\n* SQLite\n* SQLAlchemy\n* OAuth2 Password\n* JWT\n* Mailgun\n* AWS S3\n\n### Installation\n\nTo install the Task Management App, run the following command:\n\n```bash\npip install -r requirements.txt\n```\n\n### Usage\n\nTo run the application, execute the following command:\n\n```bash\nuvicorn main:app --reload\n```\n\n## Contributing\n------------\n\nContributions are welcome! If you'd like to contribute to the Task Management App, please fork the repository and submit a pull request.\n\n## License\n---------\n\nThe Task Management App is licensed under the MIT License.\n\n---",
+      "word_count_estimate": 176,
+      "sections_covered": [
+        "Overview",
+        "Requirements",
+        "Contributing",
+        "License"
+      ]
+    },
+    {
+      "document_type": "installation",
+      "file_name": "INSTALLATION_GUIDE.md",
+      "title": "Installation Guide",
+      "content": "# Installation Guide\n=====================\n\nTable of Contents\n-----------------\n\n* [Prerequisites](#prerequisites)\n* [Installation](#installation)\n* [Setup](#setup)\n* [Testing](#testing)\n\n## Prerequisites\n------------\n\nBefore installing the Task Management App, make sure you have the following prerequisites:\n\n* Python 3.9+\n* pip\n* FastAPI\n* SQLite\n* SQLAlchemy\n* OAuth2 Password\n* JWT\n* Mailgun\n* AWS S3\n\n## Installation\n------------\n\nTo install the Task Management App, run the following command:\n\n```bash\npip install -r requirements.txt\n```\n\nThis command will install all the required dependencies.\n\n## Setup\n-----\n\nTo set up the application, follow these steps:\n\n1. Create a new SQLite database by running the following command:\n\n```bash\nsqlite3 task_management.db\n```\n\n2. Create the tables by running the following command:\n\n```sql\nCREATE TABLE tasks (\n    id INTEGER PRIMARY KEY,\n    title TEXT NOT NULL,\n    description TEXT,\n    due_date DATE,\n    priority INTEGER,\n    assigned_to INTEGER,\n    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP\n);\n```\n\n3. Configure the email service by creating a new Mailgun account and setting up the API key.\n\n## Testing\n-----\n\nTo test the application, run the following command:\n\n```bash\npytest\n```\n\nThis command will run all the tests in the `tests` directory.\n\n---",
+      "word_count_estimate": 185,
+      "sections_covered": [
+        "Prerequisites",
+        "Installation",
+        "Setup",
+        "Testing"
+      ]
+    },
+    {
+      "document_type": "api_reference",
+      "file_name": "API_REFERENCE.md",
+      "title": "API Reference",
+      "content": "# API Reference\n=====================\n\nTable of Contents\n-----------------\n\n* [Endpoints](#endpoints)\n* [Request and Response Formats](#request-and-response-formats)\n* [Error Handling](#error-handling)\n\n## Endpoints\n------------\n\nThe Task Management App provides the following endpoints:\n\n### GET /tasks\n\n* Returns a list of all tasks\n* Response: JSON array of tasks\n\n### POST /tasks\n\n* Creates a new task\n* Request: JSON object with task details\n* Response: JSON object with task details\n\n### GET /tasks/{id}\n\n* Returns a single task by ID\n* Response: JSON object with task details\n\n### PUT /tasks/{id}\n\n* Updates a single task by ID\n* Request: JSON object with updated task details\n* Response: JSON object with updated task details\n\n### DELETE /tasks/{id}\n\n* Deletes a single task by ID\n* Response: JSON object with success message\n\n## Request and Response Formats\n-------------------------------\n\nThe Task Management App uses JSON as the request and response format.\n\n### Request Format\n\n* JSON object with task details\n\n### Response Format\n\n* JSON object with task details\n\n## Error Handling\n----------------\n\nThe Task Management App uses the following error handling mechanisms:\n\n* 400 Bad Request: Invalid request data\n* 401 Unauthorized: Authentication failed\n* 403 Forbidden: Access denied\n* 404 Not Found: Resource not found\n* 500 Internal Server Error: Server error\n\n---",
+      "word_count_estimate": 209,
+      "sections_covered": [
+        "Endpoints",
+        "Request and Response Formats",
+        "Error Handling"
+      ]
+    },
+    {
+      "document_type": "developer_guide",
+      "file_name": "DEVELOPER_GUIDE.md",
+      "title": "Developer Guide",
+      "content": "# Developer Guide\n=====================\n\nTable of Contents\n-----------------\n\n* [Project Structure](#project-structure)\n* [Code Conventions](#code-conventions)\n* [Testing](#testing)\n* [API Documentation](#api-documentation)\n\n## Project Structure\n-------------------\n\nThe Task Management App uses the following project structure:\n\n* `app/`: Application code\n* `tests/`: Test code\n* `requirements.txt`: Dependencies\n* `README.md`: Project documentation\n\n## Code Conventions\n-----------------\n\nThe Task Management App follows the following code conventions:\n\n* Python 3.9+\n* FastAPI\n* SQLite\n* SQLAlchemy\n* OAuth2 Password\n* JWT\n* Mailgun\n* AWS S3\n\n## Testing\n-----\n\nThe Task Management App uses the following testing framework:\n\n* Pytest\n\n## API Documentation\n-------------------\n\nThe Task Management App uses the following API documentation framework:\n\n* Swagger UI\n\nTo generate the API documentation, run the following command:\n\n```bash\nswagger-ui\n```\n\nThis command will generate the API documentation in the `docs` directory.",
+      "word_count_estimate": 133,
+      "sections_covered": [
+        "Project Structure",
+        "Code Conventions",
+        "Testing",
+        "API Documentation"
+      ]
+    }
+  ]
+}

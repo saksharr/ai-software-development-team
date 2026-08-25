@@ -1,0 +1,14 @@
+{
+  "generation_id": "c7630d4c-8ebc-43e5-a589-a6dbacf9bac0",
+  "project_name": "Hello API",
+  "problem_statement": "Build a simple REST API with one endpoint GET /hello that returns hello world message. Use FastAPI.",
+  "status": "completed",
+  "revision_iterations": 0,
+  "total_bugs": 2,
+  "saved_at": "2026-07-02T11:21:59.005045+00:00",
+  "files": {
+    "code": 2,
+    "tests": 4,
+    "docs": 5
+  }
+}

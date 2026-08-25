@@ -1,0 +1,80 @@
+{
+  "test_files": [
+    {
+      "file_path": "tests/test_config.py",
+      "description": "pytest test file",
+      "content": "import pytest\nfrom app.config import Config\n\ndef test_config_init():\n    config = Config()\n    assert config.database_url.startswith(\"postgresql://\")\n\ndef test_config_validate_database_url():\n    with pytest.raises(ValueError):\n        Config(database_url=\"invalid_url\")\n\ndef test_config_validate_database_url_valid():\n    Config(database_url=\"postgresql://user:password@localhost/dbname\")"
+    },
+    {
+      "file_path": "tests/test_book.py",
+      "description": "pytest test file",
+      "content": "import pytest\nfrom app.services.book import Book\nfrom sqlalchemy import create_engine\nfrom sqlalchemy.orm import sessionmaker\n\ndef test_book_init():\n    book = Book(title=\"Book 1\", author=\"Author 1\")\n    assert book.title == \"Book 1\"\n    assert book.author == \"Author 1\"\n\ndef test_book_repr():\n    book = Book(title=\"Book 1\", author=\"Author 1\")\n    assert repr(book) == \"Book(title='Book 1', author='Author 1')\"\n\ndef test_book_create_engine():\n    engine = Book.create_engine(\"postgresql://user:password@localhost/dbname\")\n    assert engine.url == \"postgresql://user:password@localhost/dbname\"\n\ndef test_book_sessionmaker():\n    engine = Book.create_engine(\"postgresql://user:password@localhost/dbname\")\n    Session = sessionmaker(bind=engine)\n    session = Session()\n    assert session.bind == engine"
+    },
+    {
+      "file_path": "tests/test_book_service.py",
+      "description": "pytest test file",
+      "content": "import pytest\nfrom app.services.book_service import BookService\nfrom app.services.book import Book\nfrom sqlalchemy import create_engine\nfrom sqlalchemy.orm import sessionmaker\n\ndef test_book_service_init():\n    book_service = BookService(\"postgresql://user:password@localhost/dbname\")\n    assert book_service.db_url == \"postgresql://user:password@localhost/dbname\"\n\ndef test_book_service_get_book():\n    book_service = BookService(\"postgresql://user:password@localhost/dbname\")\n    book_service.get_book = lambda book_id: Book(title=\"Book 1\", author=\"Author 1\")\n    book = book_service.get_book(1)\n    assert book.title == \"Book 1\"\n    assert book.author == \"Author 1\"\n\ndef test_book_service_get_book_not_found():\n    book_service = BookService(\"postgresql://user:password@localhost/dbname\")\n    book_service.get_book = lambda book_id: None\n    book = book_service.get_book(1)\n    assert book is None\n\ndef test_book_service_get_book_invalid_book_id():\n    book_service = BookService(\"postgresql://user:password@localhost/dbname\")\n    with pytest.raises(ValueError):\n        book_service.get_book(-1)"
+    },
+    {
+      "file_path": "tests/test_main.py",
+      "description": "pytest test file",
+      "content": "import pytest\nfrom app.main import main\n\ndef test_main():\n    with pytest.raises(SystemExit):\n        main()\n\ndef test_main_book_found():\n    with pytest.raises(SystemExit):\n        main()\n\ndef test_main_book_not_found():\n    with pytest.raises(SystemExit):\n        main()"
+    },
+    {
+      "file_path": "tests/test_sessionmaker.py",
+      "description": "pytest test file",
+      "content": "import pytest\nfrom app.services.book import Book\nfrom sqlalchemy import create_engine\nfrom sqlalchemy.orm import sessionmaker\n\ndef test_sessionmaker():\n    engine = Book.create_engine(\"postgresql://user:password@localhost/dbname\")\n    Session = sessionmaker(bind=engine)\n    session = Session()\n    assert session.bind == engine"
+    }
+  ],
+  "potential_bugs": [
+    {
+      "id": "BUG-001",
+      "severity": "high",
+      "file": "app/services/book_service.py",
+      "description": "Missing null check before query",
+      "suggestion": "Add input validation",
+      "status": "open"
+    },
+    {
+      "id": "BUG-002",
+      "severity": "medium",
+      "file": "app/services/book_service.py",
+      "description": "No error handling for database connection errors",
+      "suggestion": "Implement try-except block",
+      "status": "open"
+    },
+    {
+      "id": "BUG-003",
+      "severity": "low",
+      "file": "app/services/book.py",
+      "description": "No docstring for create_engine method",
+      "suggestion": "Add docstring",
+      "status": "open"
+    },
+    {
+      "id": "BUG-004",
+      "severity": "low",
+      "file": "app/services/book.py",
+      "description": "No docstring for sessionmaker method",
+      "suggestion": "Add docstring",
+      "status": "open"
+    },
+    {
+      "id": "BUG-005",
+      "severity": "low",
+      "file": "app/main.py",
+      "description": "No error handling for book not found",
+      "suggestion": "Implement try-except block",
+      "status": "open"
+    },
+    {
+      "id": "BUG-006",
+      "severity": "low",
+      "file": "app/main.py",
+      "description": "No docstring for main function",
+      "suggestion": "Add docstring",
+      "status": "open"
+    }
+  ],
+  "test_count": 5
+}

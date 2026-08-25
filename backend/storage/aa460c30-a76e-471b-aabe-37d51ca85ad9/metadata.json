@@ -1,0 +1,14 @@
+{
+  "generation_id": "aa460c30-a76e-471b-aabe-37d51ca85ad9",
+  "project_name": "a task management application with projects, tasks, subtasks",
+  "problem_statement": "Build a task management application with projects, tasks, subtasks, labels, due dates, priority levels, and team assignments.",
+  "status": "completed",
+  "revision_iterations": 1,
+  "total_bugs": 5,
+  "saved_at": "2026-07-01T09:55:16.545067+00:00",
+  "files": {
+    "code": 1,
+    "tests": 5,
+    "docs": 5
+  }
+}

@@ -1,0 +1,169 @@
+{
+  "agent": "DeveloperAgent",
+  "project_name": "Library Management System",
+  "total_files_generated": 16,
+  "elapsed_seconds": 24.56,
+  "implementation_notes": [],
+  "missing_information": [],
+  "files": [
+    {
+      "file_path": "app/models/base.py",
+      "description": "Base model for all entities",
+      "language": "python",
+      "dependencies": [
+        "sqlalchemy"
+      ],
+      "content": "from sqlalchemy.orm import DeclarativeBase\n\nclass Base(DeclarativeBase):\n    pass"
+    },
+    {
+      "file_path": "app/models/user.py",
+      "description": "User model",
+      "language": "python",
+      "dependencies": [
+        "sqlalchemy",
+        "datetime"
+      ],
+      "content": "from app.models.base import Base\nfrom sqlalchemy import Column, Integer, String, Enum, DateTime, Boolean\nfrom sqlalchemy.orm import relationship\nfrom datetime import datetime\n\nclass User(Base):\n    __tablename__ = 'users'\n    id = Column(Integer, primary_key=True, autoincrement=True)\n    username = Column(String, unique=True, nullable=False)\n    email = Column(String, unique=True, nullable=False)\n    password = Column(String, nullable=False)\n    role = Column(Enum('admin', 'librarian', 'member'), nullable=False)\n    created_at = Column(DateTime, default=datetime.utcnow)\n    books = relationship('Book', back_populates='user')\n    borrowings = relationship('Borrowing', back_populates='user')\n    \n    def __repr__(self):\n        return f'User(id={self.id}, username={self.username}, email={self.email}, role={self.role})'"
+    },
+    {
+      "file_path": "app/models/book.py",
+      "description": "Book model",
+      "language": "python",
+      "dependencies": [
+        "sqlalchemy",
+        "datetime"
+      ],
+      "content": "from app.models.base import Base\nfrom sqlalchemy import Column, Integer, String, DateTime, Float\nfrom sqlalchemy.orm import relationship\nfrom datetime import datetime\n\nclass Book(Base):\n    __tablename__ = 'books'\n    id = Column(Integer, primary_key=True, autoincrement=True)\n    title = Column(String, nullable=False)\n    author = Column(String, nullable=False)\n    publisher = Column(String, nullable=False)\n    publication_date = Column(DateTime, nullable=False)\n    isbn = Column(String, unique=True, nullable=False)\n    created_at = Column(DateTime, default=datetime.utcnow)\n    user_id = Column(Integer, nullable=True)\n    user = relationship('User', back_populates='books')\n    borrowings = relationship('Borrowing', back_populates='book')\n    \n    def __repr__(self):\n        return f'Book(id={self.id}, title={self.title}, author={self.author}, publisher={self.publisher})'"
+    },
+    {
+      "file_path": "app/models/borrowing.py",
+      "description": "Borrowing model",
+      "language": "python",
+      "dependencies": [
+        "sqlalchemy",
+        "datetime"
+      ],
+      "content": "from app.models.base import Base\nfrom sqlalchemy import Column, Integer, DateTime, Enum\nfrom sqlalchemy.orm import relationship\nfrom datetime import datetime\n\nclass Borrowing(Base):\n    __tablename__ = 'borrowings'\n    id = Column(Integer, primary_key=True, autoincrement=True)\n    user_id = Column(Integer, nullable=False)\n    book_id = Column(Integer, nullable=False)\n    borrowing_date = Column(DateTime, default=datetime.utcnow)\n    return_date = Column(DateTime, nullable=True)\n    status = Column(Enum('borrowed', 'returned', 'overdue'), nullable=False)\n    created_at = Column(DateTime, default=datetime.utcnow)\n    user = relationship('User', back_populates='borrowings')\n    book = relationship('Book', back_populates='borrowings')\n    \n    def __repr__(self):\n        return f'Borrowing(id={self.id}, user_id={self.user_id}, book_id={self.book_id}, borrowing_date={self.borrowing_date})'"
+    },
+    {
+      "file_path": "app/models/__init__.py",
+      "description": "Import all models",
+      "language": "python",
+      "dependencies": [],
+      "content": "from .user import User\nfrom .book import Book\nfrom .borrowing import Borrowing"
+    },
+    {
+      "file_path": "app/schemas/user.py",
+      "description": "User schema",
+      "language": "python",
+      "dependencies": [
+        "pydantic"
+      ],
+      "content": "from pydantic import BaseModel, ConfigDict\nfrom datetime import datetime\n\nclass UserBase(BaseModel):\n    username: str\n    email: str\n    role: str\n\nclass UserCreate(UserBase):\n    password: str\n\nclass UserUpdate(BaseModel):\n    username: str | None = None\n    email: str | None = None\n    role: str | None = None\n    password: str | None = None\n\nclass UserResponse(UserBase):\n    id: int\n    created_at: datetime\n    class Config:\n        model_config = ConfigDict(from_attributes=True)"
+    },
+    {
+      "file_path": "app/schemas/book.py",
+      "description": "Book schema",
+      "language": "python",
+      "dependencies": [
+        "pydantic"
+      ],
+      "content": "from pydantic import BaseModel, ConfigDict\nfrom datetime import datetime\n\nclass BookBase(BaseModel):\n    title: str\n    author: str\n    publisher: str\n    publication_date: str\n\nclass BookCreate(BookBase):\n    pass\n\nclass BookUpdate(BaseModel):\n    title: str | None = None\n    author: str | None = None\n    publisher: str | None = None\n    publication_date: str | None = None\n\nclass BookResponse(BookBase):\n    id: int\n    created_at: datetime\n    class Config:\n        model_config = ConfigDict(from_attributes=True)"
+    },
+    {
+      "file_path": "app/schemas/borrowing.py",
+      "description": "Borrowing schema",
+      "language": "python",
+      "dependencies": [
+        "pydantic"
+      ],
+      "content": "from pydantic import BaseModel, ConfigDict\nfrom datetime import datetime\n\nclass BorrowingBase(BaseModel):\n    user_id: int\n    book_id: int\n    borrow_date: str\n    return_date: str | None = None\n\nclass BorrowingCreate(BorrowingBase):\n    pass\n\nclass BorrowingUpdate(BaseModel):\n    user_id: int | None = None\n    book_id: int | None = None\n    borrow_date: str | None = None\n    return_date: str | None = None\n\nclass BorrowingResponse(BorrowingBase):\n    id: int\n    created_at: datetime\n    class Config:\n        model_config = ConfigDict(from_attributes=True)"
+    },
+    {
+      "file_path": "app/database.py",
+      "description": "Database configuration and session management for the Library Management System",
+      "language": "python",
+      "dependencies": [
+        "sqlalchemy",
+        "aiosqlite"
+      ],
+      "content": "from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker\nfrom app.models.base import Base\n\nDATABASE_URL = 'sqlite+aiosqlite:///./app.db'\nengine = create_async_engine(DATABASE_URL, echo=False)\nAsyncSessionLocal = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)\n\nasync def get_db():\n    async with AsyncSessionLocal() as session:\n        try:\n            yield session\n            await session.commit()\n        except Exception:\n            await session.rollback()\n            raise\n\nasync def create_tables():\n    async with engine.begin() as conn:\n        await conn.run_sync(Base.metadata.create_all)"
+    },
+    {
+      "file_path": "app/services/book_service.py",
+      "description": "Book service class with CRUD operations",
+      "language": "python",
+      "dependencies": [
+        "sqlalchemy",
+        "fastapi"
+      ],
+      "content": "from sqlalchemy import select\nfrom sqlalchemy.ext.asyncio import AsyncSession\nfrom app.models import Book\nfrom pydantic import BaseModel\n\nclass BookCreate(BaseModel):\n    title: str\n    author: str\n    publication_year: int\n\nclass BookUpdate(BaseModel):\n    title: str | None = None\n    author: str | None = None\n    publication_year: int | None = None\n\nclass BookService:\n    @staticmethod\n    async def create(db: AsyncSession, data: BookCreate) -> Book:\n        obj = Book(**data.dict())\n        db.add(obj)\n        await db.flush()\n        await db.refresh(obj)\n        return obj\n\n    @staticmethod\n    async def get_all(db: AsyncSession) -> list[Book]:\n        result = await db.execute(select(Book))\n        return list(result.scalars().all())\n\n    @staticmethod\n    async def get_by_id(db: AsyncSession, item_id: int) -> Book:\n        result = await db.execute(select(Book).where(Book.id == item_id))\n        obj = result.scalar_one_or_none()\n        if not obj:\n            raise HTTPException(status_code=404, detail='Not found')\n        return obj\n\n    @staticmethod\n    async def update(db: AsyncSession, item_id: int, data: BookUpdate) -> Book:\n        obj = await BookService.get_by_id(db, item_id)\n        for key, val in data.dict(exclude_unset=True).items():\n            setattr(obj, key, val)\n        await db.flush()\n        await db.refresh(obj)\n        return obj\n\n    @staticmethod\n    async def delete(db: AsyncSession, item_id: int) -> None:\n        obj = await BookService.get_by_id(db, item_id)\n        await db.delete(obj)\n        await db.flush()"
+    },
+    {
+      "file_path": "app/services/member_service.py",
+      "description": "Member service class with CRUD operations",
+      "language": "python",
+      "dependencies": [
+        "sqlalchemy",
+        "fastapi"
+      ],
+      "content": "from sqlalchemy import select\nfrom sqlalchemy.ext.asyncio import AsyncSession\nfrom app.models import Member\nfrom pydantic import BaseModel\n\nclass MemberCreate(BaseModel):\n    name: str\n    email: str\n    role: str\n\nclass MemberUpdate(BaseModel):\n    name: str | None = None\n    email: str | None = None\n    role: str | None = None\n\nclass MemberService:\n    @staticmethod\n    async def create(db: AsyncSession, data: MemberCreate) -> Member:\n        obj = Member(**data.dict())\n        db.add(obj)\n        await db.flush()\n        await db.refresh(obj)\n        return obj\n\n    @staticmethod\n    async def get_all(db: AsyncSession) -> list[Member]:\n        result = await db.execute(select(Member))\n        return list(result.scalars().all())\n\n    @staticmethod\n    async def get_by_id(db: AsyncSession, item_id: int) -> Member:\n        result = await db.execute(select(Member).where(Member.id == item_id))\n        obj = result.scalar_one_or_none()\n        if not obj:\n            raise HTTPException(status_code=404, detail='Not found')\n        return obj\n\n    @staticmethod\n    async def update(db: AsyncSession, item_id: int, data: MemberUpdate) -> Member:\n        obj = await MemberService.get_by_id(db, item_id)\n        for key, val in data.dict(exclude_unset=True).items():\n            setattr(obj, key, val)\n        await db.flush()\n        await db.refresh(obj)\n        return obj\n\n    @staticmethod\n    async def delete(db: AsyncSession, item_id: int) -> None:\n        obj = await MemberService.get_by_id(db, item_id)\n        await db.delete(obj)\n        await db.flush()"
+    },
+    {
+      "file_path": "app/services/borrow_service.py",
+      "description": "Borrow service class with CRUD operations",
+      "language": "python",
+      "dependencies": [
+        "sqlalchemy",
+        "fastapi"
+      ],
+      "content": "from sqlalchemy import select\nfrom sqlalchemy.ext.asyncio import AsyncSession\nfrom app.models import Borrow\nfrom pydantic import BaseModel\n\nclass BorrowCreate(BaseModel):\n    book_id: int\n    member_id: int\n    borrow_date: str\n    return_date: str\n\nclass BorrowUpdate(BaseModel):\n    book_id: int | None = None\n    member_id: int | None = None\n    borrow_date: str | None = None\n    return_date: str | None = None\n\nclass BorrowService:\n    @staticmethod\n    async def create(db: AsyncSession, data: BorrowCreate) -> Borrow:\n        obj = Borrow(**data.dict())\n        db.add(obj)\n        await db.flush()\n        await db.refresh(obj)\n        return obj\n\n    @staticmethod\n    async def get_all(db: AsyncSession) -> list[Borrow]:\n        result = await db.execute(select(Borrow))\n        return list(result.scalars().all())\n\n    @staticmethod\n    async def get_by_id(db: AsyncSession, item_id: int) -> Borrow:\n        result = await db.execute(select(Borrow).where(Borrow.id == item_id))\n        obj = result.scalar_one_or_none()\n        if not obj:\n            raise HTTPException(status_code=404, detail='Not found')\n        return obj\n\n    @staticmethod\n    async def update(db: AsyncSession, item_id: int, data: BorrowUpdate) -> Borrow:\n        obj = await BorrowService.get_by_id(db, item_id)\n        for key, val in data.dict(exclude_unset=True).items():\n            setattr(obj, key, val)\n        await db.flush()\n        await db.refresh(obj)\n        return obj\n\n    @staticmethod\n    async def delete(db: AsyncSession, item_id: int) -> None:\n        obj = await BorrowService.get_by_id(db, item_id)\n        await db.delete(obj)\n        await db.flush()"
+    },
+    {
+      "file_path": "app/services/admin_service.py",
+      "description": "Admin service class with CRUD operations",
+      "language": "python",
+      "dependencies": [
+        "sqlalchemy",
+        "fastapi"
+      ],
+      "content": "from sqlalchemy import select\nfrom sqlalchemy.ext.asyncio import AsyncSession\nfrom app.models import Admin\nfrom pydantic import BaseModel\n\nclass AdminCreate(BaseModel):\n    name: str\n    email: str\n\nclass AdminUpdate(BaseModel):\n    name: str | None = None\n    email: str | None = None\n\nclass AdminService:\n    @staticmethod\n    async def create(db: AsyncSession, data: AdminCreate) -> Admin:\n        obj = Admin(**data.dict())\n        db.add(obj)\n        await db.flush()\n        await db.refresh(obj)\n        return obj\n\n    @staticmethod\n    async def get_all(db: AsyncSession) -> list[Admin]:\n        result = await db.execute(select(Admin))\n        return list(result.scalars().all())\n\n    @staticmethod\n    async def get_by_id(db: AsyncSession, item_id: int) -> Admin:\n        result = await db.execute(select(Admin).where(Admin.id == item_id))\n        obj = result.scalar_one_or_none()\n        if not obj:\n            raise HTTPException(status_code=404, detail='Not found')\n        return obj\n\n    @staticmethod\n    async def update(db: AsyncSession, item_id: int, data: AdminUpdate) -> Admin:\n        obj = await AdminService.get_by_id(db, item_id)\n        for key, val in data.dict(exclude_unset=True).items():\n            setattr(obj, key, val)\n        await db.flush()\n        await db.refresh(obj)\n        return obj\n\n    @staticmethod\n    async def delete(db: AsyncSession, item_id: int) -> None:\n        obj = await AdminService.get_by_id(db, item_id)\n        await db.delete(obj)\n        await db.flush()"
+    },
+    {
+      "file_path": "app/services/librarian_service.py",
+      "description": "Librarian service class with CRUD operations",
+      "language": "python",
+      "dependencies": [
+        "sqlalchemy",
+        "fastapi"
+      ],
+      "content": "from sqlalchemy import select\nfrom sqlalchemy.ext.asyncio import AsyncSession\nfrom app.models import Librarian\nfrom pydantic import BaseModel\n\nclass LibrarianCreate(BaseModel):\n    name: str\n    email: str\n\nclass LibrarianUpdate(BaseModel):\n    name: str | None = None\n    email: str | None = None\n\nclass LibrarianService:\n    @staticmethod\n    async def create(db: AsyncSession, data: LibrarianCreate) -> Librarian:\n        obj = Librarian(**data.dict())\n        db.add(obj)\n        await db.flush()\n        await db.refresh(obj)\n        return obj\n\n    @staticmethod\n    async def get_all(db: AsyncSession) -> list[Librarian]:\n        result = await db.execute(select(Librarian))\n        return list(result.scalars().all())\n\n    @staticmethod\n    async def get_by_id(db: AsyncSession, item_id: int) -> Librarian:\n        result = await db.execute(select(Librarian).where(Librarian.id == item_id))\n        obj = result.scalar_one_or_none()\n        if not obj:\n            raise HTTPException(status_code=404, detail='Not found')\n        return obj\n\n    @staticmethod\n    async def update(db: AsyncSession, item_id: int, data: LibrarianUpdate) -> Librarian:\n        obj = await LibrarianService.get_by_id(db, item_id)\n        for key, val in data.dict(exclude_unset=True).items():\n            setattr(obj, key, val)\n        await db.flush()\n        await db.refresh(obj)\n        return obj\n\n    @staticmethod\n    async def delete(db: AsyncSession, item_id: int) -> None:\n        obj = await LibrarianService.get_by_id(db, item_id)\n        await db.delete(obj)\n        await db.flush()"
+    },
+    {
+      "file_path": "app/main.py",
+      "description": "The main application file for the Library Management System",
+      "language": "python",
+      "dependencies": [
+        "fastapi",
+        "uvicorn",
+        "sqlalchemy",
+        "python-jose",
+        "passlib"
+      ],
+      "content": "from contextlib import asynccontextmanager\nfrom fastapi import FastAPI\nfrom fastapi.middleware.cors import CORSMiddleware\nfrom app.database import create_tables\nfrom app.routers import user_router, book_router, borrowing_router\n\n@asynccontextmanager\nasync def lifespan(app):\n    await create_tables()\n    yield\n\napp = FastAPI(title='Library Management System', lifespan=lifespan)\napp.add_middleware(CORSMiddleware, allow_origins=['*'], allow_credentials=True, allow_methods=['*'], allow_headers=['*'])\napp.include_router(user_router)\napp.include_router(book_router)\napp.include_router(borrowing_router)\n\n@app.get('/health')\nasync def health():\n    return {'status': 'ok'}"
+    },
+    {
+      "file_path": "requirements.txt",
+      "description": "The requirements file for the Library Management System",
+      "language": "python",
+      "dependencies": [
+        "fastapi",
+        "uvicorn",
+        "sqlalchemy",
+        "python-jose",
+        "passlib"
+      ],
+      "content": "fastapi==0.92.0\nuvicorn==0.18.3\nsqlalchemy==1.4.43\npython-jose==3.3.0\npasslib==1.9.0"
+    }
+  ]
+}

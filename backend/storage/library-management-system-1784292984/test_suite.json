@@ -1,0 +1,75 @@
+{
+  "test_files": [
+    {
+      "file_path": "tests/test_users_service.py",
+      "description": "pytest test file",
+      "content": "from fastapi import HTTPException\nfrom app.services import users_service\nfrom app.database import get_db\nfrom sqlalchemy.orm import Session\nfrom app.models import User\nfrom app.schemas import UserCreate\n\ndef test_get_user(db: Session):\n    user = users_service.get_user(db, 1)\n    assert user is not None\n    assert user.id == 1\n\ndef test_get_user_by_email(db: Session):\n    user = users_service.get_user_by_email(db, \"test@example.com\")\n    assert user is not None\n    assert user.email == \"test@example.com\"\n\ndef test_create_user(db: Session):\n    user = UserCreate(email=\"test2@example.com\", password=\"password\")\n    created_user = users_service.create_user(db, user)\n    assert created_user is not None\n    assert created_user.email == \"test2@example.com\"\n\ndef test_create_user_with_duplicate_email(db: Session):\n    user = UserCreate(email=\"test@example.com\", password=\"password\")\n    users_service.create_user(db, user)\n    try:\n        users_service.create_user(db, user)\n        assert False, \"Expected HTTPException to be raised\"\n    except HTTPException as e:\n        assert e.status_code == 400\n\ndef test_create_user_with_invalid_data(db: Session):\n    user = UserCreate(email=\"\", password=\"password\")\n    try:\n        users_service.create_user(db, user)\n        assert False, \"Expected HTTPException to be raised\"\n    except HTTPException as e:\n        assert e.status_code == 422"
+    },
+    {
+      "file_path": "tests/test_borrowings_service.py",
+      "description": "pytest test file",
+      "content": "from fastapi import HTTPException\nfrom app.services import borrowings_service\nfrom app.database import get_db\nfrom sqlalchemy.orm import Session\nfrom app.models import Borrowing\nfrom app.schemas import BorrowingCreate\n\ndef test_get_borrowing(db: Session):\n    borrowing = borrowings_service.get_borrowing(db, 1)\n    assert borrowing is not None\n    assert borrowing.id == 1\n\ndef test_create_borrowing(db: Session):\n    borrowing = BorrowingCreate(title=\"Test Borrowing\", user_id=1)\n    created_borrowing = borrowings_service.create_borrowing(db, borrowing)\n    assert created_borrowing is not None\n    assert created_borrowing.title == \"Test Borrowing\"\n\ndef test_create_borrowing_with_duplicate_title(db: Session):\n    borrowing = BorrowingCreate(title=\"Test Borrowing\", user_id=1)\n    borrowings_service.create_borrowing(db, borrowing)\n    try:\n        borrowings_service.create_borrowing(db, borrowing)\n        assert False, \"Expected HTTPException to be raised\"\n    except HTTPException as e:\n        assert e.status_code == 400\n\ndef test_create_borrowing_with_invalid_data(db: Session):\n    borrowing = BorrowingCreate(title=\"\", user_id=1)\n    try:\n        borrowings_service.create_borrowing(db, borrowing)\n        assert False, \"Expected HTTPException to be raised\"\n    except HTTPException as e:\n        assert e.status_code == 422"
+    },
+    {
+      "file_path": "tests/test_database.py",
+      "description": "pytest test file",
+      "content": "from app.database import get_db\nfrom sqlalchemy.orm import Session\nfrom app.models import User\nfrom app.schemas import UserCreate\n\ndef test_get_db():\n    db = get_db()\n    assert db is not None\n    assert isinstance(db, Session)\n\ndef test_create_user_in_db(db: Session):\n    user = UserCreate(email=\"test@example.com\", password=\"password\")\n    users_service.create_user(db, user)\n    user_in_db = db.query(User).filter(User.email == user.email).first()\n    assert user_in_db is not None\n    assert user_in_db.email == user.email"
+    },
+    {
+      "file_path": "tests/test_services.py",
+      "description": "pytest test file",
+      "content": "from app.services import users_service, borrowings_service\nfrom app.database import get_db\nfrom sqlalchemy.orm import Session\nfrom app.models import User, Borrowing\nfrom app.schemas import UserCreate, BorrowingCreate\n\ndef test_users_service(db: Session):\n    users_service.get_user(db, 1)\n    users_service.get_user_by_email(db, \"test@example.com\")\n    users_service.create_user(db, UserCreate(email=\"test2@example.com\", password=\"password\"))\n\ndef test_borrowings_service(db: Session):\n    borrowings_service.get_borrowing(db, 1)\n    borrowings_service.create_borrowing(db, BorrowingCreate(title=\"Test Borrowing\", user_id=1))"
+    }
+  ],
+  "potential_bugs": [
+    {
+      "id": "BUG-001",
+      "severity": "high",
+      "file": "app/services/users_service.py",
+      "description": "Missing null check before query",
+      "suggestion": "Add input validation",
+      "status": "open"
+    },
+    {
+      "id": "BUG-002",
+      "severity": "medium",
+      "file": "app/services/borrowings_service.py",
+      "description": "No rate limiting",
+      "suggestion": "Add slowapi rate limiter",
+      "status": "open"
+    },
+    {
+      "id": "BUG-003",
+      "severity": "medium",
+      "file": "app/services/users_service.py",
+      "description": "No error handling for database exceptions",
+      "suggestion": "Add try-except block",
+      "status": "open"
+    },
+    {
+      "id": "BUG-004",
+      "severity": "medium",
+      "file": "app/services/borrowings_service.py",
+      "description": "No error handling for database exceptions",
+      "suggestion": "Add try-except block",
+      "status": "open"
+    },
+    {
+      "id": "BUG-005",
+      "severity": "low",
+      "file": "app/services/users_service.py",
+      "description": "Unused import",
+      "suggestion": "Remove unused import",
+      "status": "open"
+    },
+    {
+      "id": "BUG-006",
+      "severity": "low",
+      "file": "app/services/borrowings_service.py",
+      "description": "Unused import",
+      "suggestion": "Remove unused import",
+      "status": "open"
+    }
+  ],
+  "test_count": 4
+}

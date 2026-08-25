@@ -1,0 +1,72 @@
+{
+  "test_files": [
+    {
+      "file_path": "tests/test_base_model.py",
+      "description": "pytest test file",
+      "content": "import pytest\nfrom app.models.base import BaseModel\nfrom sqlalchemy import create_engine\nfrom sqlalchemy.orm import sessionmaker\n\n@pytest.fixture\ndef db():\n    engine = create_engine('sqlite:///:memory:')\n    Session = sessionmaker(bind=engine)\n    session = Session()\n    yield session\n    session.close()\n\ndef test_base_model_init(db):\n    model = BaseModel(db)\n    assert model.session == db\n\ndef test_query(db):\n    model = BaseModel(db)\n    result = model.query(Project).all()\n    assert result == []\n\ndef test_get_or_404(db):\n    model = BaseModel(db)\n    with pytest.raises(ValueError):\n        model.get_or_404(Project, 1)\n\ndef test_query_with_args(db):\n    model = BaseModel(db)\n    result = model.query(Project).filter(Project.name == 'test').all()\n    assert result == []\n\ndef test_query_with_kwargs(db):\n    model = BaseModel(db)\n    result = model.query(Project).filter(Project.name == 'test').all()\n    assert result == []"
+    },
+    {
+      "file_path": "tests/test_project_service.py",
+      "description": "pytest test file",
+      "content": "import pytest\nfrom app.services.project_service import ProjectService\nfrom app.models.project import Project\n\ndef test_project_service_init():\n    session = 'test_session'\n    service = ProjectService(session)\n    assert service.session == session\n\ndef test_create_project():\n    service = ProjectService('test_session')\n    project = service.create_project('test_project', 'test_description')\n    assert project.name == 'test_project'\n    assert project.description == 'test_description'\n\ndef test_create_project_with_empty_name():\n    service = ProjectService('test_session')\n    with pytest.raises(ValueError):\n        service.create_project('', 'test_description')\n\ndef test_create_project_with_empty_description():\n    service = ProjectService('test_session')\n    with pytest.raises(ValueError):\n        service.create_project('test_project', '')"
+    },
+    {
+      "file_path": "tests/test_task_service.py",
+      "description": "pytest test file",
+      "content": "import pytest\nfrom app.services.task_service import TaskService\nfrom app.models.task import Task\nfrom app.models.project import Project\n\ndef test_task_service_init():\n    session = 'test_session'\n    service = TaskService(session)\n    assert service.session == session\n\ndef test_create_task():\n    service = TaskService('test_session')\n    project = Project('test_project', 'test_description')\n    task = service.create_task('test_task', 'test_description', 1)\n    assert task.name == 'test_task'\n    assert task.description == 'test_description'\n    assert task.project == project\n\ndef test_create_task_with_empty_name():\n    service = TaskService('test_session')\n    with pytest.raises(ValueError):\n        service.create_task('', 'test_description', 1)\n\ndef test_create_task_with_empty_description():\n    service = TaskService('test_session')\n    with pytest.raises(ValueError):\n        service.create_task('test_task', '', 1)"
+    },
+    {
+      "file_path": "tests/test_project_model.py",
+      "description": "pytest test file",
+      "content": "import pytest\nfrom app.models.project import Project\n\ndef test_project_init():\n    project = Project('test_project', 'test_description')\n    assert project.name == 'test_project'\n    assert project.description == 'test_description'\n\ndef test_project_init_with_empty_name():\n    with pytest.raises(TypeError):\n        Project('', 'test_description')\n\ndef test_project_init_with_empty_description():\n    with pytest.raises(TypeError):\n        Project('test_project', '')"
+    },
+    {
+      "file_path": "tests/test_task_model.py",
+      "description": "pytest test file",
+      "content": "import pytest\nfrom app.models.task import Task\nfrom app.models.project import Project\n\ndef test_task_init():\n    project = Project('test_project', 'test_description')\n    task = Task('test_task', 'test_description', project)\n    assert task.name == 'test_task'\n    assert task.description == 'test_description'\n    assert task.project == project\n\ndef test_task_init_with_empty_name():\n    with pytest.raises(TypeError):\n        Task('', 'test_description', Project('test_project', 'test_description'))\n\ndef test_task_init_with_empty_description():\n    with pytest.raises(TypeError):\n        Task('test_task', '', Project('test_project', 'test_description'))"
+    }
+  ],
+  "potential_bugs": [
+    {
+      "id": "BUG-001",
+      "severity": "high",
+      "file": "app/models/base.py",
+      "description": "Missing null check before query",
+      "suggestion": "Add input validation",
+      "status": "open"
+    },
+    {
+      "id": "BUG-002",
+      "severity": "medium",
+      "file": "app/services/project_service.py",
+      "description": "No validation for project name and description",
+      "suggestion": "Add input validation",
+      "status": "open"
+    },
+    {
+      "id": "BUG-003",
+      "severity": "medium",
+      "file": "app/services/task_service.py",
+      "description": "No validation for project ID",
+      "suggestion": "Add input validation",
+      "status": "open"
+    },
+    {
+      "id": "BUG-004",
+      "severity": "low",
+      "file": "app/models/project.py",
+      "description": "No validation for project name and description",
+      "suggestion": "Add input validation",
+      "status": "open"
+    },
+    {
+      "id": "BUG-005",
+      "severity": "low",
+      "file": "app/models/task.py",
+      "description": "No validation for task name and description",
+      "suggestion": "Add input validation",
+      "status": "open"
+    }
+  ],
+  "test_count": 5
+}

@@ -1,0 +1,75 @@
+{
+  "test_files": [
+    {
+      "file_path": "tests/test_users_service.py",
+      "description": "pytest test file",
+      "content": "import pytest\nfrom fastapi import FastAPI\nfrom sqlalchemy import create_engine\nfrom sqlalchemy.ext.asyncio import AsyncSession\nfrom app.services import users_service\nfrom app.models import User\nfrom app.schemas import UserCreate\n\n@pytest.fixture\ndef app():\n    from app.main import app\n    return app\n\n@pytest.fixture\ndef test_user():\n    return UserCreate(username=\"test_user\", email=\"test_user@example.com\")\n\n@pytest.fixture\ndef test_user_db(app, test_user):\n    async def insert_user():\n        async with AsyncSession(bind=create_engine(\"sqlite+aiosqlite:///:memory:\")) as session:\n            user = User(**test_user.dict())\n            session.add(user)\n            await session.commit()\n            await session.refresh(user)\n            return user\n    return insert_user\n\nasync def test_get_user(app, test_user_db):\n    user = await test_user_db()\n    user_id = user.id\n    user_service = users_service.UserService()\n    user = await user_service.get_user(user_id)\n    assert user.username == test_user.username\n    assert user.email == test_user.email\n\nasync def test_create_user(app, test_user):\n    user_service = users_service.UserService()\n    user = await user_service.create_user(test_user)\n    assert user.username == test_user.username\n    assert user.email == test_user.email\n\nasync def test_update_user(app, test_user_db):\n    user = await test_user_db()\n    user_id = user.id\n    user_service = users_service.UserService()\n    updated_user = await user_service.update_user(user_id, test_user)\n    assert updated_user.username == test_user.username\n    assert updated_user.email == test_user.email\n\nasync def test_get_user_not_found(app):\n    user_service = users_service.UserService()\n    with pytest.raises(users_service.HTTPException):\n        await user_service.get_user(999)"
+    },
+    {
+      "file_path": "tests/test_projects_service.py",
+      "description": "pytest test file",
+      "content": "import pytest\nfrom fastapi import FastAPI\nfrom sqlalchemy import create_engine\nfrom sqlalchemy.ext.asyncio import AsyncSession\nfrom app.services import projects_service\nfrom app.models import Project\nfrom app.schemas import ProjectCreate\n\n@pytest.fixture\ndef app():\n    from app.main import app\n    return app\n\n@pytest.fixture\ndef test_project():\n    return ProjectCreate(title=\"test_project\", description=\"test_project_description\")\n\n@pytest.fixture\ndef test_project_db(app, test_project):\n    async def insert_project():\n        async with AsyncSession(bind=create_engine(\"sqlite+aiosqlite:///:memory:\")) as session:\n            project = Project(**test_project.dict())\n            session.add(project)\n            await session.commit()\n            await session.refresh(project)\n            return project\n    return insert_project\n\nasync def test_get_project(app, test_project_db):\n    project = await test_project_db()\n    project_id = project.id\n    project_service = projects_service.ProjectService()\n    project = await project_service.get_project(project_id)\n    assert project.title == test_project.title\n    assert project.description == test_project.description\n\nasync def test_create_project(app, test_project):\n    project_service = projects_service.ProjectService()\n    project = await project_service.create_project(test_project)\n    assert project.title == test_project.title\n    assert project.description == test_project.description\n\nasync def test_update_project(app, test_project_db):\n    project = await test_project_db()\n    project_id = project.id\n    project_service = projects_service.ProjectService()\n    updated_project = await project_service.update_project(project_id, test_project)\n    assert updated_project.title == test_project.title\n    assert updated_project.description == test_project.description\n\nasync def test_get_project_not_found(app):\n    project_service = projects_service.ProjectService()\n    with pytest.raises(projects_service.HTTPException):\n        await project_service.get_project(999)"
+    },
+    {
+      "file_path": "tests/test_tasks_service.py",
+      "description": "pytest test file",
+      "content": "import pytest\nfrom fastapi import FastAPI\nfrom sqlalchemy import create_engine\nfrom sqlalchemy.ext.asyncio import AsyncSession\nfrom app.services import tasks_service\nfrom app.models import Task\nfrom app.schemas import TaskCreate\n\n@pytest.fixture\ndef app():\n    from app.main import app\n    return app\n\n@pytest.fixture\ndef test_task():\n    return TaskCreate(title=\"test_task\", description=\"test_task_description\")\n\n@pytest.fixture\ndef test_task_db(app, test_task):\n    async def insert_task():\n        async with AsyncSession(bind=create_engine(\"sqlite+aiosqlite:///:memory:\")) as session:\n            task = Task(**test_task.dict())\n            session.add(task)\n            await session.commit()\n            await session.refresh(task)\n            return task\n    return insert_task\n\nasync def test_get_task(app, test_task_db):\n    task = await test_task_db()\n    task_id = task.id\n    task_service = tasks_service.TaskService()\n    task = await task_service.get_task(task_id)\n    assert task.title == test_task.title\n    assert task.description == test_task.description\n\nasync def test_create_task(app, test_task):\n    task_service = tasks_service.TaskService()\n    task = await task_service.create_task(test_task)\n    assert task.title == test_task.title\n    assert task.description == test_task.description\n\nasync def test_update_task(app, test_task_db):\n    task = await test_task_db()\n    task_id = task.id\n    task_service = tasks_service.TaskService()\n    updated_task = await task_service.update_task(task_id, test_task)\n    assert updated_task.title == test_task.title\n    assert updated_task.description == test_task.description\n\nasync def test_get_task_not_found(app):\n    task_service = tasks_service.TaskService()\n    with pytest.raises(tasks_service.HTTPException):\n        await task_service.get_task(999)"
+    },
+    {
+      "file_path": "tests/test_main.py",
+      "description": "pytest test file",
+      "content": "import pytest\nfrom fastapi import FastAPI\nfrom app.main import app\n\n@pytest.fixture\ndef app():\n    return app\n\ndef test_app(app):\n    assert app.title == \"Task Management App\"\n    assert app.description == \"Task Management App\""
+    }
+  ],
+  "potential_bugs": [
+    {
+      "id": "BUG-001",
+      "severity": "high",
+      "file": "app/services/users_service.py",
+      "description": "Missing null check before query",
+      "suggestion": "Add input validation",
+      "status": "open"
+    },
+    {
+      "id": "BUG-002",
+      "severity": "medium",
+      "file": "app/services/projects_service.py",
+      "description": "No rate limiting",
+      "suggestion": "Add slowapi rate limiter",
+      "status": "open"
+    },
+    {
+      "id": "BUG-003",
+      "severity": "medium",
+      "file": "app/services/tasks_service.py",
+      "description": "No rate limiting",
+      "suggestion": "Add slowapi rate limiter",
+      "status": "open"
+    },
+    {
+      "id": "BUG-004",
+      "severity": "low",
+      "file": "app/services/users_service.py",
+      "description": "Duplicate code in get_user and get_project methods",
+      "suggestion": "Refactor code",
+      "status": "open"
+    },
+    {
+      "id": "BUG-005",
+      "severity": "low",
+      "file": "app/services/projects_service.py",
+      "description": "Duplicate code in get_project and get_task methods",
+      "suggestion": "Refactor code",
+      "status": "open"
+    },
+    {
+      "id": "BUG-006",
+      "severity": "low",
+      "file": "app/services/tasks_service.py",
+      "description": "Duplicate code in get_task and get_user methods",
+      "suggestion": "Refactor code",
+      "status": "open"
+    }
+  ],
+  "test_count": 4
+}

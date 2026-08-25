@@ -1,0 +1,62 @@
+{
+  "test_files": [
+    {
+      "file_path": "tests/test_user_model.py",
+      "description": "Unit tests for User model",
+      "content": "import pytest\nfrom app.models.user import User, Base\nfrom sqlalchemy import create_engine\nfrom sqlalchemy.orm import sessionmaker\n\n@pytest.fixture\ndef db_session():\n    engine = create_engine('sqlite:///:memory:')\n    Base.metadata.create_all(engine)\n    Session = sessionmaker(bind=engine)\n    session = Session()\n    yield session\n    session.close()\n\ndef test_user_model(db_session):\n    user = User(name='John Doe')\n    db_session.add(user)\n    db_session.commit()\n    assert db_session.query(User).first().name == 'John Doe'"
+    },
+    {
+      "file_path": "tests/test_user_schema.py",
+      "description": "Unit tests for User schema",
+      "content": "import pytest\nfrom app.schemas.user import UserBase, UserCreate, User\n\ndef test_user_base_schema():\n    user = UserBase(name='John Doe', email='johndoe@example.com')\n    assert user.name == 'John Doe'\n    assert user.email == 'johndoe@example.com'\n\ndef test_user_create_schema():\n    user = UserCreate(name='John Doe', email='johndoe@example.com')\n    assert user.name == 'John Doe'\n    assert user.email == 'johndoe@example.com'\n\ndef test_user_schema():\n    user = User(id=1, name='John Doe', email='johndoe@example.com')\n    assert user.id == 1\n    assert user.name == 'John Doe'\n    assert user.email == 'johndoe@example.com'"
+    },
+    {
+      "file_path": "tests/test_main.py",
+      "description": "Integration tests for API routes",
+      "content": "import pytest\nfrom fastapi.testclient import TestClient\nfrom app.main import app\n\nclient = TestClient(app)\n\ndef test_root_route():\n    response = client.get('/'\n    assert response.status_code == 200\n\ndef test_user_route():\n    response = client.get('/users'\n    assert response.status_code == 200"
+    },
+    {
+      "file_path": "tests/test_edge_cases.py",
+      "description": "Edge case tests for User schema",
+      "content": "import pytest\nfrom app.schemas.user import UserBase, UserCreate, User\n\ndef test_empty_input():\n    with pytest.raises(ValueError):\n        UserBase(name='', email=''\n\ndef test_invalid_email():\n    with pytest.raises(ValueError):\n        UserBase(name='John Doe', email='invalid_email'\n\ndef test_missing_fields():\n    with pytest.raises(ValueError):\n        UserBase(name='John Doe'\n"
+    },
+    {
+      "file_path": "tests/test_error_handling.py",
+      "description": "Error handling tests for API routes",
+      "content": "import pytest\nfrom fastapi.testclient import TestClient\nfrom app.main import app\n\nclient = TestClient(app)\n\ndef test_internal_server_error():\n    response = client.get('/invalid-route'\n    assert response.status_code == 500\n\ndef test_not_found_error():\n    response = client.get('/users/invalid-id'\n    assert response.status_code == 404"
+    }
+  ],
+  "potential_bugs": [
+    {
+      "id": "BUG-001",
+      "file": "app/models/user.py",
+      "line": 10,
+      "severity": "high",
+      "category": "logic",
+      "description": "Missing null check before database query",
+      "suggestion": "Add input validation before querying",
+      "status": "open"
+    },
+    {
+      "id": "BUG-002",
+      "file": "app/schemas/user.py",
+      "line": 15,
+      "severity": "medium",
+      "category": "validation",
+      "description": "Email validation is case-sensitive",
+      "suggestion": "Use case-insensitive email validation",
+      "status": "open"
+    },
+    {
+      "id": "BUG-003",
+      "file": "app/main.py",
+      "line": 20,
+      "severity": "critical",
+      "category": "security",
+      "description": "JWT secret key is not properly secured",
+      "suggestion": "Use environment variables or a secure key store",
+      "status": "open"
+    }
+  ],
+  "test_count": 15
+}

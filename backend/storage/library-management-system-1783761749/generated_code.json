@@ -1,0 +1,38 @@
+{
+  "agent": "DeveloperAgent",
+  "project_name": "Library Management System",
+  "total_files_generated": 4,
+  "elapsed_seconds": 3.12,
+  "implementation_notes": [],
+  "missing_information": [],
+  "files": [
+    {
+      "file_path": "app/services/book_service.py",
+      "description": "Generated python file",
+      "language": "python",
+      "dependencies": [],
+      "content": "from typing import Optional\nfrom pydantic import BaseModel\nfrom sqlalchemy import select\nfrom sqlalchemy.ext.asyncio import AsyncSession\nfrom app.crud.base import CRUDBase\nfrom app.models.book import Book\n\nclass BookService:\n    def __init__(self, db: AsyncSession):\n        self.db = db\n\n    async def get_book(self, book_id: int) -> Optional[Book]:\n        if not book_id:\n            return None\n        query = select(Book).where(Book.id == book_id)\n        result = await self.db.execute(query)\n        return result.scalars().first()"
+    },
+    {
+      "file_path": "app/config.py",
+      "description": "Generated python file",
+      "language": "python",
+      "dependencies": [],
+      "content": "import os\nfrom pydantic import BaseSettings\n\nclass Settings(BaseSettings):\n    API_V1_STR: str = \"/api/v1\"\n    DATABASE_URL: str = os.getenv(\"DATABASE_URL\")\n    SECRET_KEY: str = os.getenv(\"SECRET_KEY\")\n    ALGORITHM: str = os.getenv(\"ALGORITHM\", \"HS256\")\n    ACCESS_TOKEN_EXPIRE_MINUTES: int = os.getenv(\"ACCESS_TOKEN_EXPIRE_MINUTES\", 30)\n\n    class Config:\n        env_file = \".env\"\n\n    def validate_env(self):\n        if not self.DATABASE_URL:\n            raise ValueError(\"DATABASE_URL environment variable is not set\")\n        if not self.SECRET_KEY:\n            raise ValueError(\"SECRET_KEY environment variable is not set\")"
+    },
+    {
+      "file_path": "app/models/book.py",
+      "description": "Generated python file",
+      "language": "python",
+      "dependencies": [],
+      "content": "from pydantic import BaseModel\nfrom sqlalchemy import Column, Integer, String\nfrom sqlalchemy.ext.asyncio import AsyncSession\nfrom sqlalchemy.orm import declarative_base\n\nBase = declarative_base()\n\nclass Book(Base):\n    __tablename__ = \"books\"\n\n    id = Column(Integer, primary_key=True, index=True)\n    title = Column(String)\n    author = Column(String)\n\n    def to_dict(self):\n        return {\"id\": self.id, \"title\": self.title, \"author\": self.author}"
+    },
+    {
+      "file_path": "app/crud/base.py",
+      "description": "Generated python file",
+      "language": "python",
+      "dependencies": [],
+      "content": "from sqlalchemy.ext.asyncio import AsyncSession\nfrom sqlalchemy import select\nfrom typing import Type, TypeVar, Generic\n\nT = TypeVar(\"T\", bound=object)\n\nclass CRUDBase(Generic[T]):\n    def __init__(self, db: AsyncSession):\n        self.db = db\n\n    async def get(self, id: int) -> T:\n        query = select(self.model).where(self.model.id == id)\n        result = await self.db.execute(query)\n        return result.scalars().first()"
+    }
+  ]
+}

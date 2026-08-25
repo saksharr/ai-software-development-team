@@ -1,0 +1,14 @@
+{
+  "generation_id": "76979e35-d00b-44b7-a47e-eaa8fd4f5227",
+  "project_name": "a Library Management System with book cataloguing, member ma",
+  "problem_statement": "Build a Library Management System with book cataloguing, member management, borrowing/return tracking, fine calculation, and search functionality.",
+  "status": "completed",
+  "revision_iterations": 3,
+  "total_bugs": 8,
+  "saved_at": "2026-07-03T15:51:38.515716+00:00",
+  "files": {
+    "code": 0,
+    "tests": 4,
+    "docs": 5
+  }
+}

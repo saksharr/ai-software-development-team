@@ -1,0 +1,14 @@
+{
+  "generation_id": "4be8b667-5e22-47ed-8703-496a46930003",
+  "project_name": "a blog platform with user registration, article creation, ca",
+  "problem_statement": "Build a blog platform with user registration, article creation, categories, tags, comments, likes, and search.",
+  "status": "completed",
+  "revision_iterations": 3,
+  "total_bugs": 8,
+  "saved_at": "2026-07-02T11:11:06.931557+00:00",
+  "files": {
+    "code": 1,
+    "tests": 4,
+    "docs": 5
+  }
+}

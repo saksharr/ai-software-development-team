@@ -1,0 +1,9 @@
+{
+  "generation_id": "4e250f74-83cc-41de-8463-43ce51e74e77",
+  "project_name": "Hello World API",
+  "problem_statement": "Build a simple REST API with one endpoint that returns hello world",
+  "status": "completed",
+  "revision_iterations": 1,
+  "total_bugs": 3,
+  "saved_at": "2026-06-30T11:17:03.247523+00:00"
+}

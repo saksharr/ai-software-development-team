@@ -1,0 +1,61 @@
+{
+  "agent": "DocsAgent",
+  "project_name": "Task Management App",
+  "total_documents_generated": 4,
+  "elapsed_seconds": 21.06,
+  "assumptions": [],
+  "warnings": [],
+  "documents": [
+    {
+      "document_type": "readme",
+      "file_name": "README.md",
+      "title": "Task Management App",
+      "content": "# Task Management App\n=====================\n\n## Overview\n------------\n\nThe Task Management App is a web-based application designed to help teams manage and track their tasks and projects. The application will provide features such as project creation, task assignment, due dates, priority levels, team collaboration, comments, file attachments, and progress tracking. Additionally, the application will include email notifications and a REST API for integration with other systems.\n\n## Features\n------------\n\n- Project creation and management\n- Task assignment and tracking\n- Due dates and priority levels\n- Team collaboration and comments\n- File attachments and progress tracking\n- Email notifications\n- REST API for integration with other systems\n\n## Getting Started\n-------------------\n\nTo get started with the Task Management App, follow these steps:\n\n1. Clone the repository using `git clone https://github.com/your-username/task-management-app.git`\n2. Install the required dependencies using `pip install -r requirements.txt`\n3. Run the application using `python app/main.py`\n4. Access the application at `http://localhost:8000` in your web browser\n\n## Contributing\n--------------\n\nContributions to the Task Management App are welcome. To contribute, follow these steps:\n\n1. Fork the repository using `git fork https://github.com/your-username/task-management-app.git`\n2. Make your changes and commit them using `git add .` and `git commit -m \"Your commit message\"`\n3. Push your changes to your fork using `git push origin your-branch`\n4. Create a pull request to merge your changes into the main repository\n\n### INSTALLATION_GUIDE.md",
+      "word_count_estimate": 226,
+      "sections_covered": [
+        "Overview",
+        "Features",
+        "Getting Started",
+        "Contributing"
+      ]
+    },
+    {
+      "document_type": "installation",
+      "file_name": "INSTALLATION_GUIDE.md",
+      "title": "Installation Guide",
+      "content": "# Installation Guide\n=====================\n\n## Prerequisites\n---------------\n\nBefore installing the Task Management App, you will need to have the following software installed:\n\n- Python 3.8 or later\n- pip 21.2 or later\n- Git 2.24 or later\n\n## Installation\n--------------\n\nTo install the Task Management App, follow these steps:\n\n1. Clone the repository using `git clone https://github.com/your-username/task-management-app.git`\n2. Install the required dependencies using `pip install -r requirements.txt`\n3. Create a new file called `config.py` in the root directory of the repository and add the following configuration:\n```python\nimport os\n\nbasedir = os.path.abspath(os.path.dirname(__file__))\n\nSQLALCHEMY_DATABASE_URI = 'sqlite:///' + os.path.join(basedir, 'data.sqlite')\nSQLALCHEMY_TRACK_MODIFICATIONS = False\nSECRET_KEY = 'your-secret-key'\n```\n4. Run the application using `python app/main.py`\n5. Access the application at `http://localhost:8000` in your web browser\n\n### API_REFERENCE.md",
+      "word_count_estimate": 124,
+      "sections_covered": [
+        "Prerequisites",
+        "Installation"
+      ]
+    },
+    {
+      "document_type": "api_reference",
+      "file_name": "API_REFERENCE.md",
+      "title": "API Reference",
+      "content": "# API Reference\n=====================\n\n## Endpoints\n------------\n\n### Project Endpoints\n\n#### Create Project\n\n* **URL:** `/projects`\n* **Method:** `POST`\n* **Request Body:**\n```json\n{\n  \"name\": \"Your project name\",\n  \"description\": \"Your project description\"\n}\n```\n* **Response:**\n```json\n{\n  \"id\": 1,\n  \"name\": \"Your project name\",\n  \"description\": \"Your project description\"\n}\n```\n\n#### Get Project\n\n* **URL:** `/projects/{id}`\n* **Method:** `GET`\n* **Response:**\n```json\n{\n  \"id\": 1,\n  \"name\": \"Your project name\",\n  \"description\": \"Your project description\"\n}\n```\n\n#### Update Project\n\n* **URL:** `/projects/{id}`\n* **Method:** `PUT`\n* **Request Body:**\n```json\n{\n  \"name\": \"Your updated project name\",\n  \"description\": \"Your updated project description\"\n}\n```\n* **Response:**\n```json\n{\n  \"id\": 1,\n  \"name\": \"Your updated project name\",\n  \"description\": \"Your updated project description\"\n}\n```\n\n#### Delete Project\n\n* **URL:** `/projects/{id}`\n* **Method:** `DELETE`\n* **Response:**\n```json\n{\n  \"message\": \"Project deleted successfully\"\n}\n```\n\n### Task Endpoints\n\n#### Create Task\n\n* **URL:** `/tasks`\n* **Method:** `POST`\n* **Request Body:**\n```json\n{\n  \"project_id\": 1,\n  \"name\": \"Your task name\",\n  \"description\": \"Your task description\",\n  \"due_date\": \"2024-03-16\",\n  \"priority\": \"high\"\n}\n```\n* **Response:**\n```json\n{\n  \"id\": 1,\n  \"project_id\": 1,\n  \"name\": \"Your task name\",\n  \"description\": \"Your task description\",\n  \"due_date\": \"2024-03-16\",\n  \"priority\": \"high\"\n}\n```\n\n#### Get Task\n\n* **URL:** `/tasks/{id}`\n* **Method:** `GET`\n* **Response:**\n```json\n{\n  \"id\": 1,\n  \"project_id\": 1,\n  \"name\": \"Your task name\",\n  \"description\": \"Your task description\",\n  \"due_date\": \"2024-03-16\",\n  \"priority\": \"high\"\n}\n```\n\n#### Update Task\n\n* **URL:** `/tasks/{id}`\n* **Method:** `PUT`\n* **Request Body:**\n```json\n{\n  \"name\": \"Your updated task name\",\n  \"description\": \"Your updated task description\",\n  \"due_date\": \"2024-03-17\",\n  \"priority\": \"low\"\n}\n```\n* **Response:**\n```json\n{\n  \"id\": 1,\n  \"project_id\": 1,\n  \"name\": \"Your updated task name\",\n  \"description\": \"Your updated task description\",\n  \"due_date\": \"2024-03-17\",\n  \"priority\": \"low\"\n}\n```\n\n#### Delete Task\n\n* **URL:** `/tasks/{id}`\n* **Method:** `DELETE`\n* **Response:**\n```json\n{\n  \"message\": \"Task deleted successfully\"\n}\n```\n\n### DEVELOPER_GUIDE.md",
+      "word_count_estimate": 299,
+      "sections_covered": [
+        "Endpoints"
+      ]
+    },
+    {
+      "document_type": "developer_guide",
+      "file_name": "DEVELOPER_GUIDE.md",
+      "title": "Developer Guide",
+      "content": "# Developer Guide\n=====================\n\n## Project Structure\n--------------------\n\nThe Task Management App is structured as follows:\n\n* `app/` directory contains the application code\n* `tests/` directory contains the test code\n* `requirements.txt` file contains the required dependencies\n* `config.py` file contains the application configuration\n\n## Code Style\n-------------\n\nThe Task Management App follows the PEP 8 style guide for Python code.\n\n## Testing\n------------\n\nThe Task Management App uses Pytest for testing. To run the tests, use the following command:\n```bash\npytest\n```\n## Code Analysis\n----------------\n\nThe Task Management App uses Black for code analysis. To run the code analysis, use the following command:\n```bash\nblack .\n```\n## Type Hinting\n----------------\n\nThe Task Management App uses Pydantic for type hinting. To use type hinting, import the `BaseModel` class from `pydantic` and use it to define your models.\n\n## Logging\n------------\n\nThe Task Management App uses Loguru for logging. To use logging, import the `Logger` class from `loguru` and use it to log messages.\n\n## Authentication and Authorization\n-----------------------------------\n\nThe Task Management App uses OAuth2 Password for authentication and JWT for authorization. To use authentication and authorization, import the `OAuth2Password` class from `oauth2password` and use it to authenticate users. Import the `JWT` class from `jwt` and use it to authorize users.\n\n## Email Service\n----------------\n\nThe Task Management App uses Mailgun for email service. To use email service, import the `Mailgun` class from `mailgun` and use it to send emails.\n\n## REST API\n-------------\n\nThe Task Management App uses FastAPI for the REST API. To use the REST API, import the `FastAPI` class from `fastapi` and use it to define your API endpoints.",
+      "word_count_estimate": 274,
+      "sections_covered": [
+        "Project Structure",
+        "Code Style",
+        "Testing",
+        "Code Analysis",
+        "Type Hinting",
+        "Logging",
+        "Authentication and Authorization",
+        "Email Service"
+      ]
+    }
+  ]
+}

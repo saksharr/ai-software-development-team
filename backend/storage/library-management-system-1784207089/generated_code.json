@@ -1,0 +1,31 @@
+{
+  "agent": "DeveloperAgent",
+  "project_name": "Library Management System",
+  "total_files_generated": 3,
+  "elapsed_seconds": 23.21,
+  "implementation_notes": [],
+  "missing_information": [],
+  "files": [
+    {
+      "file_path": "app/models/member.py",
+      "description": "Generated python file",
+      "language": "python",
+      "dependencies": [],
+      "content": "from typing import Optional\nfrom pydantic import BaseModel\nfrom sqlalchemy import Column, Integer, String\nfrom sqlalchemy.orm import declarative_base\n\nBase = declarative_base()\n\nclass Member(Base):\n    __tablename__ = \"members\"\n\n    id = Column(Integer, primary_key=True)\n    name = Column(String)\n    email = Column(String)\n\n    def __repr__(self):\n        return f\"Member(id={self.id}, name='{self.name}', email='{self.email}')\"\n\n    @classmethod\n    def get_member(cls, member_id: Optional[int]) -> Optional['Member']:\n        \"\"\"Get a member by ID.\"\"\"\n        if member_id is None:\n            return None\n        return cls.query.get(member_id)\n\n    @classmethod\n    def get_member_by_email(cls, email: str) -> Optional['Member']:\n        \"\"\"Get a member by email.\"\"\"\n        return cls.query.filter_by(email=email).first()"
+    },
+    {
+      "file_path": "tests/test_models/test_member.py",
+      "description": "Generated python file",
+      "language": "python",
+      "dependencies": [],
+      "content": "from unittest.mock import patch\nfrom app.models.member import Member\nfrom app.database import engine\nfrom sqlalchemy import create_engine\nfrom sqlalchemy.orm import sessionmaker\nfrom sqlalchemy.exc import IntegrityError\nfrom pytest import raises\n\ndef test_member_repr():\n    member = Member(id=1, name=\"John Doe\", email=\"john@example.com\")\n    assert str(member) == \"Member(id=1, name='John Doe', email='john@example.com')\"\n\ndef test_get_member_by_id():\n    with patch('app.models.member.Member.query') as mock_query:\n        mock_query.get.return_value = Member(id=1, name=\"John Doe\", email=\"john@example.com\")\n        member = Member.get_member(1)\n        assert member == Member(id=1, name=\"John Doe\", email=\"john@example.com\")\n\ndef test_get_member_by_id_none():\n    with patch('app.models.member.Member.query') as mock_query:\n        mock_query.get.return_value = None\n        member = Member.get_member(1)\n        assert member is None\n\ndef test_get_member_by_email():\n    with patch('app.models.member.Member.query') as mock_query:\n        mock_query.filter_by.return_value.first.return_value = Member(id=1, name=\"John Doe\", email=\"john@example.com\")\n        member = Member.get_member_by_email(\"john@example.com\")\n        assert member == Member(id=1, name=\"John Doe\", email=\"john@example.com\")\n\ndef test_get_member_by_email_none():\n    with patch('app.models.member.Member.query') as mock_query:\n        mock_query.filter_by.return_value.first.return_value = None\n        member = Member.get_member_by_email(\"john@example.com\")\n        assert member is None\n\ndef test_get_member_by_id_integrity_error():\n    with patch('app.models.member.Member.query') as mock_query:\n        mock_query.get.side_effect = IntegrityError(\"IntegrityError\")\n        with raises(IntegrityError):\n            Member.get_member(1)\n\ndef test_get_member_by_email_integrity_error():\n    with patch('app.models.member.Member.query') as mock_query:\n        mock_query.filter_by.side_effect = IntegrityError(\"IntegrityError\")\n        with raises(IntegrityError):\n            Member.get_member_by_email(\"john@example.com\")"
+    },
+    {
+      "file_path": "app/database.py",
+      "description": "Generated python file",
+      "language": "python",
+      "dependencies": [],
+      "content": "from sqlalchemy import create_engine\nfrom sqlalchemy.orm import sessionmaker\n\nengine = create_engine(\"sqlite:///library.db\")\nSession = sessionmaker(bind=engine)\nsession = Session()"
+    }
+  ]
+}

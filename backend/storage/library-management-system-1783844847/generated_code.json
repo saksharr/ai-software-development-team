@@ -1,0 +1,150 @@
+{
+  "agent": "DeveloperAgent",
+  "project_name": "Library Management System",
+  "total_files_generated": 20,
+  "elapsed_seconds": 32.76,
+  "implementation_notes": [],
+  "missing_information": [],
+  "files": [
+    {
+      "file_path": "app/models/base.py",
+      "description": "Generated python file",
+      "language": "python",
+      "dependencies": [],
+      "content": "from sqlalchemy import Column, Integer, DateTime\nfrom sqlalchemy.ext.declarative import declarative_base\nfrom sqlalchemy.orm import declarative_base\nfrom datetime import datetime\n\nBase = declarative_base()\n\nclass TimestampMixin:\n    created_at = Column(DateTime, default=datetime.utcnow)\n    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)"
+    },
+    {
+      "file_path": "app/models/book.py",
+      "description": "Generated python file",
+      "language": "python",
+      "dependencies": [],
+      "content": "from sqlalchemy import Column, String, Integer\nfrom app.models.base import Base, TimestampMixin\n\nclass Book(Base, TimestampMixin):\n    __tablename__ = 'books'\n\n    id = Column(Integer, primary_key=True)\n    title = Column(String, nullable=False)\n    author = Column(String, nullable=False)\n    publication_date = Column(String, nullable=False)\n    isbn = Column(String, nullable=False)"
+    },
+    {
+      "file_path": "app/models/member.py",
+      "description": "Generated python file",
+      "language": "python",
+      "dependencies": [],
+      "content": "from sqlalchemy import Column, String, Integer\nfrom app.models.base import Base, TimestampMixin\n\nclass Member(Base, TimestampMixin):\n    __tablename__ = 'members'\n\n    id = Column(Integer, primary_key=True)\n    name = Column(String, nullable=False)\n    email = Column(String, nullable=False)\n    phone_number = Column(String, nullable=False)\n    address = Column(String, nullable=False)"
+    },
+    {
+      "file_path": "app/models/borrowing.py",
+      "description": "Generated python file",
+      "language": "python",
+      "dependencies": [],
+      "content": "from sqlalchemy import Column, Integer, DateTime, ForeignKey\nfrom sqlalchemy.orm import relationship\nfrom app.models.base import Base, TimestampMixin\nfrom app.models.book import Book\nfrom app.models.member import Member\n\nclass Borrowing(Base, TimestampMixin):\n    __tablename__ = 'borrowings'\n\n    id = Column(Integer, primary_key=True)\n    book_id = Column(Integer, ForeignKey('books.id'))\n    member_id = Column(Integer, ForeignKey('members.id'))\n    borrowing_date = Column(DateTime, nullable=False)\n    return_date = Column(DateTime, nullable=False)\n\n    book = relationship('Book', backref='borrowings')\n    member = relationship('Member', backref='borrowings')"
+    },
+    {
+      "file_path": "app/models/__init__.py",
+      "description": "Generated python file",
+      "language": "python",
+      "dependencies": [],
+      "content": "from .base import Base\nfrom .book import Book\nfrom .member import Member\nfrom .borrowing import Borrowing\n\n__all__ = [\n    'Base',\n    'Book',\n    'Member',\n    'Borrowing'\n]"
+    },
+    {
+      "file_path": "app/schemas/book.py",
+      "description": "Generated python file",
+      "language": "python",
+      "dependencies": [],
+      "content": "from pydantic import BaseModel, Field\nfrom typing import Optional\n\nclass BookBase(BaseModel):\n    title: str\n    author: str\n    publication_date: str\n    isbn: str\n\nclass BookCreate(BookBase):\n    pass\n\nclass BookUpdate(BookBase):\n    pass\n\nclass BookResponse(BaseModel):\n    id: int\n    title: str\n    author: str\n    publication_date: str\n    isbn: str\n    created_at: datetime\n    updated_at: datetime\n\n    class Config:\n        orm_mode = True"
+    },
+    {
+      "file_path": "app/schemas/member.py",
+      "description": "Generated python file",
+      "language": "python",
+      "dependencies": [],
+      "content": "from pydantic import BaseModel, Field\nfrom typing import Optional\n\nclass MemberBase(BaseModel):\n    name: str\n    email: str\n    phone_number: str\n    address: str\n\nclass MemberCreate(MemberBase):\n    pass\n\nclass MemberUpdate(MemberBase):\n    pass\n\nclass MemberResponse(BaseModel):\n    id: int\n    name: str\n    email: str\n    phone_number: str\n    address: str\n    created_at: datetime\n    updated_at: datetime\n\n    class Config:\n        orm_mode = True"
+    },
+    {
+      "file_path": "app/schemas/borrowing.py",
+      "description": "Generated python file",
+      "language": "python",
+      "dependencies": [],
+      "content": "from pydantic import BaseModel, Field\nfrom typing import Optional\nfrom .book import BookResponse\nfrom .member import MemberResponse\n\nclass BorrowingBase(BaseModel):\n    book_id: int\n    member_id: int\n    borrowing_date: str\n    return_date: str\n\nclass BorrowingCreate(BorrowingBase):\n    pass\n\nclass BorrowingUpdate(BorrowingBase):\n    pass\n\nclass BorrowingResponse(BaseModel):\n    id: int\n    book_id: int\n    member_id: int\n    borrowing_date: str\n    return_date: str\n    book: BookResponse\n    member: MemberResponse\n    created_at: datetime\n    updated_at: datetime\n\n    class Config:\n        orm_mode = True"
+    },
+    {
+      "file_path": "app/schemas/__init__.py",
+      "description": "Generated python file",
+      "language": "python",
+      "dependencies": [],
+      "content": "from .book import BookBase, BookCreate, BookUpdate, BookResponse\nfrom .member import MemberBase, MemberCreate, MemberUpdate, MemberResponse\nfrom .borrowing import BorrowingBase, BorrowingCreate, BorrowingUpdate, BorrowingResponse\n\n__all__ = [\n    'BookBase',\n    'BookCreate',\n    'BookUpdate',\n    'BookResponse',\n    'MemberBase',\n    'MemberCreate',\n    'MemberUpdate',\n    'MemberResponse',\n    'BorrowingBase',\n    'BorrowingCreate',\n    'BorrowingUpdate',\n    'BorrowingResponse'\n]"
+    },
+    {
+      "file_path": "app/database.py",
+      "description": "Generated python file",
+      "language": "python",
+      "dependencies": [],
+      "content": "from sqlalchemy import create_engine\nfrom sqlalchemy.orm import sessionmaker\nfrom aiosqlite import connect\nfrom fastapi import Depends\nfrom pydantic import BaseModel\nfrom typing import Optional\n\nengine = create_engine('sqlite+aiosqlite:///./app.db', future=True)\nSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)\n\nasync def get_db():\n    db = await connect('./app.db')\n    async with db:\n        yield db"
+    },
+    {
+      "file_path": "app/services/book_service.py",
+      "description": "Generated python file",
+      "language": "python",
+      "dependencies": [],
+      "content": "from typing import List\nfrom sqlalchemy.ext.asyncio import AsyncSession\nfrom app.models import Book\nfrom app.schemas import BookSchema\nfrom app.crud import crud_base\n\nclass BookService(crud_base.BaseService):\n    def __init__(self, session: AsyncSession):\n        super().__init__(session, Book, BookSchema)\n\n    async def get_all(self):\n        return await self.get_all_entities()\n\n    async def get_by_id(self, id: int):\n        return await self.get_entity_by_id(id)\n\n    async def create(self, book: BookSchema):\n        return await self.create_entity(book)\n\n    async def update(self, id: int, book: BookSchema):\n        return await self.update_entity(id, book)\n\n    async def delete(self, id: int):\n        return await self.delete_entity(id)"
+    },
+    {
+      "file_path": "app/services/__init__.py",
+      "description": "Generated python file",
+      "language": "python",
+      "dependencies": [],
+      "content": "from .book_service import BookService\n\nservices = {\n    'book': BookService\n}"
+    },
+    {
+      "file_path": "app/services/crud.py",
+      "description": "Generated python file",
+      "language": "python",
+      "dependencies": [],
+      "content": "from typing import Type, TypeVar, Generic\nfrom sqlalchemy.ext.asyncio import AsyncSession\nfrom sqlalchemy.future import select\nfrom app.schemas import BaseSchema\n\nT = TypeVar('T')\n\nclass BaseService(Generic[T]):\n    def __init__(self, session: AsyncSession, entity: Type[T], schema: Type[BaseSchema]):\n        self.session = session\n        self.entity = entity\n        self.schema = schema\n\n    async def get_all_entities(self):\n        result = await self.session.execute(select(self.entity))\n        return result.scalars().all()\n\n    async def get_entity_by_id(self, id: int):\n        result = await self.session.execute(select(self.entity).where(self.entity.id == id))\n        return result.scalars().first()\n\n    async def create_entity(self, entity: BaseSchema):\n        self.session.add(entity)\n        await self.session.commit()\n        return entity\n\n    async def update_entity(self, id: int, entity: BaseSchema):\n        existing_entity = await self.get_entity_by_id(id)\n        if existing_entity:\n            existing_entity.__dict__.update(entity.__dict__)\n            await self.session.commit()\n            return existing_entity\n        return None\n\n    async def delete_entity(self, id: int):\n        await self.session.execute(self.entity.__table__.delete().where(self.entity.id == id))\n        await self.session.commit()"
+    },
+    {
+      "file_path": "app/routes/book_routes.py",
+      "description": "Generated python file",
+      "language": "python",
+      "dependencies": [],
+      "content": "from fastapi import APIRouter, Depends, HTTPException\nfrom pydantic import BaseModel\nfrom sqlalchemy.ext.asyncio import AsyncSession\nfrom app.services import services\nfrom app.schemas import BookSchema\nfrom app.crud import crud_base\n\nrouter = APIRouter()\n\n@router.post(\"/\", response_model=BookSchema)\nasync def create_book(book: BookSchema, session: AsyncSession = Depends(crud_base.get_session)):\n    service = services['book'](session)\n    return await service.create(book)\n\n@router.get(\"/\", response_model=list[BookSchema])\nasync def get_all_books(session: AsyncSession = Depends(crud_base.get_session)):\n    service = services['book'](session)\n    return await service.get_all()\n\n@router.get(\"/{id}\", response_model=BookSchema)\nasync def get_book(id: int, session: AsyncSession = Depends(crud_base.get_session)):\n    service = services['book'](session)\n    return await service.get_by_id(id)\n\n@router.put(\"/{id}\", response_model=BookSchema)\nasync def update_book(id: int, book: BookSchema, session: AsyncSession = Depends(crud_base.get_session)):\n    service = services['book'](session)\n    return await service.update(id, book)\n\n@router.delete(\"/{id}\")\nasync def delete_book(id: int, session: AsyncSession = Depends(crud_base.get_session)):\n    service = services['book'](session)\n    await service.delete(id)\n    return {\"message\": \"Book deleted successfully\"}"
+    },
+    {
+      "file_path": "app/routes/__init__.py",
+      "description": "Generated python file",
+      "language": "python",
+      "dependencies": [],
+      "content": "from .book_routes import router\n\ndef include_routes(app):\n    app.include_router(router)"
+    },
+    {
+      "file_path": "app/main.py",
+      "description": "Generated python file",
+      "language": "python",
+      "dependencies": [],
+      "content": "from fastapi import FastAPI\nfrom fastapi.middleware.cors import CORSMiddleware\nfrom app.routes import include_routes\nfrom app.services import services\nfrom app.crud import crud_base\n\napp = FastAPI()\n\norigins = [\n    \"http://localhost:3000\",\n]\n\napp.add_middleware(\n    CORSMiddleware,\n    allow_origins=origins,\n    allow_credentials=True,\n    allow_methods=[\"*\"],\n    allow_headers=[\"*\"],\n)\n\ncrud_base.init_services(services)\n\ninclude_routes(app)"
+    },
+    {
+      "file_path": "app/models.py",
+      "description": "Generated python file",
+      "language": "python",
+      "dependencies": [],
+      "content": "from sqlalchemy import Column, Integer, String\nfrom sqlalchemy.ext.asyncio import AsyncSession\nfrom sqlalchemy.orm import declarative_base\n\nBase = declarative_base()\n\nclass Book(Base):\n    __tablename__ = 'books'\n\n    id = Column(Integer, primary_key=True)\n    title = Column(String)\n    author = Column(String)"
+    },
+    {
+      "file_path": "app/schemas.py",
+      "description": "Generated python file",
+      "language": "python",
+      "dependencies": [],
+      "content": "from pydantic import BaseModel\nfrom typing import List\n\nclass BookSchema(BaseModel):\n    id: int\n    title: str\n    author: str\n\n    class Config:\n        orm_mode = True"
+    },
+    {
+      "file_path": "app/crud.py",
+      "description": "Generated python file",
+      "language": "python",
+      "dependencies": [],
+      "content": "from fastapi import Depends\nfrom sqlalchemy.ext.asyncio import AsyncSession\nfrom app.services import BaseService\n\nclass crud_base:\n    @staticmethod\n    def init_services(services):\n        for service_name, service in services.items():\n            setattr(crud_base, service_name, service)\n\n    @staticmethod\n    def get_session():\n        from app.main import app\n        return app.state.session"
+    },
+    {
+      "file_path": "requirements.txt",
+      "description": "Generated text file",
+      "language": "text",
+      "dependencies": [],
+      "content": "fastapi==0.115\nsqlalchemy==2.0\nsqlalchemy-async==2.0\npyjwt==2.4\ncryptography==3.4\npytest==7.1\nloguru==0.8"
+    }
+  ]
+}

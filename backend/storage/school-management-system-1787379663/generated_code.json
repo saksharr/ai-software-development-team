@@ -1,0 +1,176 @@
+{
+  "agent": "DeveloperAgent",
+  "project_name": "School Management System",
+  "total_files_generated": 24,
+  "elapsed_seconds": 21.27,
+  "files": [
+    {
+      "file_path": "app/models/users.py",
+      "description": "Generated python file",
+      "language": "python",
+      "dependencies": [],
+      "content": "from sqlalchemy import DateTime, Column\nfrom sqlalchemy.ext.asyncio import AsyncSession\nfrom sqlalchemy.ext.declarative import declarative_base\nfrom sqlalchemy.orm import Mapped, mapped_column\nfrom typing import Optional\n\nBase = declarative_base()\n\nclass User(Base):\n    __tablename__ = \"users\"\n\n    id: Mapped[int] = mapped_column(primary_key=True)\n    created_at: Mapped[DateTime] = mapped_column(server_default=DateTime.now)\n    updated_at: Mapped[DateTime] = mapped_column(server_default=DateTime.now, onupdate=DateTime.now)\n\n    name: Mapped[str] = mapped_column()\n    email: Mapped[str] = mapped_column(unique=True)\n    role: Mapped[str] = mapped_column()\n    password: Mapped[str] = mapped_column()\n    is_active: Mapped[bool] = mapped_column(default=True)"
+    },
+    {
+      "file_path": "app/schemas/users.py",
+      "description": "Generated python file",
+      "language": "python",
+      "dependencies": [],
+      "content": "from pydantic import BaseModel, Field\nfrom typing import Optional\nfrom datetime import datetime\n\nclass UsersBase(BaseModel):\n    name: Optional[str]\n    email: Optional[str]\n    role: Optional[str]\n\nclass UsersCreate(UsersBase):\n    password: str\n\nclass UsersUpdate(UsersBase):\n    pass\n\nclass UsersResponse(BaseModel):\n    model_config = ConfigDict(from_attributes=True)\n\n    id: int\n    created_at: datetime\n    updated_at: datetime\n    name: str\n    email: str\n    role: str\n    is_active: bool\n\n    class Config:\n        orm_mode = True"
+    },
+    {
+      "file_path": "app/services/users_service.py",
+      "description": "Generated python file",
+      "language": "python",
+      "dependencies": [],
+      "content": "from fastapi import HTTPException\nfrom sqlalchemy.ext.asyncio import AsyncSession\nfrom sqlalchemy import select\nfrom app.models.users import User\nfrom app.database import get_db\n\nclass UsersService:\n    async def create(self, db: AsyncSession, user: User):\n        db.add(user)\n        await db.commit()\n        await db.refresh(user)\n        return user\n\n    async def get_all(self, db: AsyncSession):\n        result = await db.execute(select(User))\n        return result.scalars().all()\n\n    async def get_by_id(self, db: AsyncSession, id: int):\n        result = await db.execute(select(User).where(User.id == id))\n        user = result.scalars().first()\n        if not user:\n            raise HTTPException(status_code=404, detail=\"User not found\")\n        return user\n\n    async def update(self, db: AsyncSession, id: int, user: User):\n        existing_user = await self.get_by_id(db, id)\n        existing_user.name = user.name\n        existing_user.email = user.email\n        existing_user.role = user.role\n        await db.commit()\n        await db.refresh(existing_user)\n        return existing_user\n\n    async def delete(self, db: AsyncSession, id: int):\n        user = await self.get_by_id(db, id)\n        db.delete(user)\n        await db.commit()\n        return {\"message\": \"User deleted successfully\"}"
+    },
+    {
+      "file_path": "app/routes/users_routes.py",
+      "description": "Generated python file",
+      "language": "python",
+      "dependencies": [],
+      "content": "from fastapi import APIRouter, Depends, HTTPException, status\nfrom fastapi.responses import JSONResponse\nfrom fastapi.requests import Request\nfrom app.services.users_service import UsersService\nfrom app.database import get_db\nfrom pydantic import BaseModel\nfrom typing import Optional\n\nrouter = APIRouter()\n\n@router.post(\"/\", response_model=UsersResponse, status_code=status.HTTP_201_CREATED)\nasync def create_user(db: AsyncSession = Depends(get_db), user: UsersCreate):\n    users_service = UsersService()\n    return await users_service.create(db, User(**user.dict()))\n\n@router.get(\"/\", response_model=list[UsersResponse], status_code=status.HTTP_200_OK)\nasync def get_all_users(db: AsyncSession = Depends(get_db)):\n    users_service = UsersService()\n    return await users_service.get_all(db)\n\n@router.get(\"/{id}\", response_model=UsersResponse, status_code=status.HTTP_200_OK)\nasync def get_user_by_id(id: int, db: AsyncSession = Depends(get_db)):\n    users_service = UsersService()\n    return await users_service.get_by_id(db, id)\n\n@router.put(\"/{id}\", response_model=UsersResponse, status_code=status.HTTP_200_OK)\nasync def update_user(id: int, user: UsersUpdate, db: AsyncSession = Depends(get_db)):\n    users_service = UsersService()\n    return await users_service.update(db, id, User(**user.dict()))\n\n@router.delete(\"/{id}\", status_code=status.HTTP_204_NO_CONTENT)\nasync def delete_user(id: int, db: AsyncSession = Depends(get_db)):\n    users_service = UsersService()\n    return await users_service.delete(db, id)"
+    },
+    {
+      "file_path": "app/models/students.py",
+      "description": "Generated python file",
+      "language": "python",
+      "dependencies": [],
+      "content": "from sqlalchemy import Column, DateTime, Integer, String, ForeignKey\nfrom sqlalchemy.ext.asyncio import AsyncSession\nfrom sqlalchemy.orm import Mapped, mapped_column\nfrom app.database import Base\n\nclass Student(Base):\n    __tablename__ = \"students\"\n\n    id: Mapped[int] = mapped_column(primary_key=True)\n    created_at: Mapped[DateTime] = mapped_column(server_default=func.now())\n    updated_at: Mapped[DateTime] = mapped_column(server_default=func.now(), onupdate=func.now())\n\n    name: Mapped[str] = mapped_column(String(100), nullable=False)\n    email: Mapped[str] = mapped_column(String(100), nullable=False, unique=True)\n    class_name: Mapped[str] = mapped_column(String(100), nullable=False)\n    section: Mapped[str] = mapped_column(String(100), nullable=False)\n    roll_number: Mapped[str] = mapped_column(String(100), nullable=False, unique=True)\n    contact_number: Mapped[str] = mapped_column(String(20), nullable=False)"
+    },
+    {
+      "file_path": "app/schemas/students.py",
+      "description": "Generated python file",
+      "language": "python",
+      "dependencies": [],
+      "content": "from pydantic import BaseModel, Field\nfrom typing import Optional\nfrom datetime import datetime\n\nclass StudentsBase(BaseModel):\n    name: Optional[str] = Field(None, title=\"Student Name\")\n    email: Optional[str] = Field(None, title=\"Student Email\")\n    class_name: Optional[str] = Field(None, title=\"Class Name\")\n    section: Optional[str] = Field(None, title=\"Section\")\n    roll_number: Optional[str] = Field(None, title=\"Roll Number\")\n    contact_number: Optional[str] = Field(None, title=\"Contact Number\")\n\nclass StudentsCreate(StudentsBase):\n    pass\n\nclass StudentsUpdate(StudentsBase):\n    pass\n\nclass StudentsResponse(BaseModel):\n    id: int\n    name: str\n    email: str\n    class_name: str\n    section: str\n    roll_number: str\n    contact_number: str\n    created_at: datetime\n    updated_at: datetime\n\n    class Config:\n        orm_mode = True\n        model_config = ConfigDict(from_attributes=True)"
+    },
+    {
+      "file_path": "app/services/students_service.py",
+      "description": "Generated python file",
+      "language": "python",
+      "dependencies": [],
+      "content": "from fastapi import HTTPException\nfrom sqlalchemy.ext.asyncio import AsyncSession\nfrom app.models.students import Student\nfrom app.schemas.students import StudentsCreate, StudentsUpdate\nfrom sqlalchemy import select, update, delete\nfrom sqlalchemy.ext.asyncio import AsyncSession\n\nclass StudentsService:\n    async def create(self, db: AsyncSession, student: StudentsCreate):\n        new_student = Student(\n            name=student.name,\n            email=student.email,\n            class_name=student.class_name,\n            section=student.section,\n            roll_number=student.roll_number,\n            contact_number=student.contact_number\n        )\n        db.add(new_student)\n        await db.commit()\n        await db.refresh(new_student)\n        return new_student\n\n    async def get_all(self, db: AsyncSession):\n        students = await db.execute(select(Student))\n        return students.scalars().all()\n\n    async def get_by_id(self, db: AsyncSession, id: int):\n        student = await db.execute(select(Student).where(Student.id == id))\n        return student.scalars().first()\n\n    async def update(self, db: AsyncSession, id: int, student: StudentsUpdate):\n        existing_student = await self.get_by_id(db, id)\n        if not existing_student:\n            raise HTTPException(status_code=404, detail=\"Student not found\")\n        existing_student.name = student.name\n        existing_student.email = student.email\n        existing_student.class_name = student.class_name\n        existing_student.section = student.section\n        existing_student.roll_number = student.roll_number\n        existing_student.contact_number = student.contact_number\n        await db.commit()\n        await db.refresh(existing_student)\n        return existing_student\n\n    async def delete(self, db: AsyncSession, id: int):\n        student = await self.get_by_id(db, id)\n        if not student:\n            raise HTTPException(status_code=404, detail=\"Student not found\")\n        await db.execute(delete(Student).where(Student.id == id))\n        await db.commit()\n        return {\"message\": \"Student deleted successfully\"}"
+    },
+    {
+      "file_path": "app/routes/students_routes.py",
+      "description": "Generated python file",
+      "language": "python",
+      "dependencies": [],
+      "content": "from fastapi import APIRouter, Depends, HTTPException\nfrom fastapi.responses import JSONResponse\nfrom fastapi.requests import Request\nfrom app.services.students_service import StudentsService\nfrom app.database import get_db\nfrom app.schemas.students import StudentsCreate, StudentsUpdate, StudentsResponse\nfrom sqlalchemy.ext.asyncio import AsyncSession\n\nrouter = APIRouter()\n\n@router.post(\"/\", response_model=StudentsResponse, status_code=201)\nasync def create_student(db: AsyncSession = Depends(get_db), student: StudentsCreate):\n    students_service = StudentsService()\n    return await students_service.create(db, student)\n\n@router.get(\"/\", response_model=list[StudentsResponse], status_code=200)\nasync def get_all_students(db: AsyncSession = Depends(get_db)):\n    students_service = StudentsService()\n    return await students_service.get_all(db)\n\n@router.get(\"/{id}\", response_model=StudentsResponse, status_code=200)\nasync def get_student_by_id(id: int, db: AsyncSession = Depends(get_db)):\n    students_service = StudentsService()\n    return await students_service.get_by_id(db, id)\n\n@router.put(\"/{id}\", response_model=StudentsResponse, status_code=200)\nasync def update_student(id: int, student: StudentsUpdate, db: AsyncSession = Depends(get_db)):\n    students_service = StudentsService()\n    return await students_service.update(db, id, student)\n\n@router.delete(\"/{id}\", status_code=204)\nasync def delete_student(id: int, db: AsyncSession = Depends(get_db)):\n    students_service = StudentsService()\n    return await students_service.delete(db, id)"
+    },
+    {
+      "file_path": "app/models/teachers.py",
+      "description": "Generated python file",
+      "language": "python",
+      "dependencies": [],
+      "content": "from sqlalchemy import Column, DateTime, Integer, String\nfrom sqlalchemy.ext.asyncio import AsyncSession\nfrom sqlalchemy.orm import Mapped, mapped_column\nfrom app.database import Base\n\nclass Teacher(Base):\n    __tablename__ = \"teachers\"\n\n    id: Mapped[int] = mapped_column(primary_key=True)\n    created_at: Mapped[DateTime] = mapped_column(server_default=func.now())\n    updated_at: Mapped[DateTime] = mapped_column(server_default=func.now(), onupdate=func.now())\n\n    name: Mapped[str] = mapped_column(String(100), nullable=False)\n    email: Mapped[str] = mapped_column(String(100), nullable=False, unique=True)\n    phone: Mapped[str] = mapped_column(String(20), nullable=False)\n    subject: Mapped[str] = mapped_column(String(100), nullable=False)\n    class_id: Mapped[int] = mapped_column(Integer, nullable=False)"
+    },
+    {
+      "file_path": "app/schemas/teachers.py",
+      "description": "Generated python file",
+      "language": "python",
+      "dependencies": [],
+      "content": "from pydantic import BaseModel, Field\nfrom typing import Optional\nfrom datetime import datetime\n\nclass TeachersBase(BaseModel):\n    name: Optional[str]\n    email: Optional[str]\n    phone: Optional[str]\n    subject: Optional[str]\n    class_id: Optional[int]\n\nclass TeachersCreate(TeachersBase):\n    pass\n\nclass TeachersUpdate(TeachersBase):\n    pass\n\nclass TeachersResponse(BaseModel):\n    model_config = ConfigDict(from_attributes=True)\n    id: int\n    created_at: datetime\n    updated_at: datetime\n    name: str\n    email: str\n    phone: str\n    subject: str\n    class_id: int\n\n    class Config:\n        orm_mode = True"
+    },
+    {
+      "file_path": "app/services/teachers_service.py",
+      "description": "Generated python file",
+      "language": "python",
+      "dependencies": [],
+      "content": "from fastapi import HTTPException\nfrom sqlalchemy.ext.asyncio import AsyncSession\nfrom app.models.teachers import Teacher\nfrom app.schemas.teachers import TeachersBase\nfrom sqlalchemy import select, update, delete\nfrom sqlalchemy.ext.asyncio import AsyncSession\n\nclass TeachersService:\n    async def create(self, db: AsyncSession, teacher: TeachersBase):\n        db_teacher = Teacher(\n            name=teacher.name,\n            email=teacher.email,\n            phone=teacher.phone,\n            subject=teacher.subject,\n            class_id=teacher.class_id\n        )\n        db.add(db_teacher)\n        await db.commit()\n        await db.refresh(db_teacher)\n        return db_teacher\n\n    async def get_all(self, db: AsyncSession):\n        result = await db.execute(select(Teacher))\n        return result.scalars().all()\n\n    async def get_by_id(self, db: AsyncSession, id: int):\n        result = await db.execute(select(Teacher).where(Teacher.id == id))\n        teacher = result.scalars().first()\n        if not teacher:\n            raise HTTPException(status_code=404, detail=\"Teacher not found\")\n        return teacher\n\n    async def update(self, db: AsyncSession, id: int, teacher: TeachersBase):\n        db_teacher = await self.get_by_id(db, id)\n        db_teacher.name = teacher.name\n        db_teacher.email = teacher.email\n        db_teacher.phone = teacher.phone\n        db_teacher.subject = teacher.subject\n        db_teacher.class_id = teacher.class_id\n        await db.commit()\n        await db.refresh(db_teacher)\n        return db_teacher\n\n    async def delete(self, db: AsyncSession, id: int):\n        db_teacher = await self.get_by_id(db, id)\n        await db.delete(db_teacher)\n        await db.commit()"
+    },
+    {
+      "file_path": "app/routes/teachers_routes.py",
+      "description": "Generated python file",
+      "language": "python",
+      "dependencies": [],
+      "content": "from fastapi import APIRouter, Depends, HTTPException\nfrom sqlalchemy.ext.asyncio import AsyncSession\nfrom app.services.teachers_service import TeachersService\nfrom app.schemas.teachers import TeachersResponse\nfrom app.database import get_db\n\nrouter = APIRouter()\n\n@router.post(\"/\", response_model=TeachersResponse, status_code=201)\nasync def create_teacher(teacher: TeachersBase, db: AsyncSession = Depends(get_db)):\n    return await TeachersService().create(db, teacher)\n\n@router.get(\"/\", response_model=list[TeachersResponse], status_code=200)\nasync def get_all_teachers(db: AsyncSession = Depends(get_db)):\n    return await TeachersService().get_all(db)\n\n@router.get(\"/{id}\", response_model=TeachersResponse, status_code=200)\nasync def get_teacher(id: int, db: AsyncSession = Depends(get_db)):\n    return await TeachersService().get_by_id(db, id)\n\n@router.put(\"/{id}\", response_model=TeachersResponse, status_code=200)\nasync def update_teacher(id: int, teacher: TeachersBase, db: AsyncSession = Depends(get_db)):\n    return await TeachersService().update(db, id, teacher)\n\n@router.delete(\"/{id}\", status_code=204)\nasync def delete_teacher(id: int, db: AsyncSession = Depends(get_db)):\n    await TeachersService().delete(db, id)\n    return {\"message\": \"Teacher deleted successfully\"}"
+    },
+    {
+      "file_path": "app/main.py",
+      "description": "Generated python file",
+      "language": "python",
+      "dependencies": [],
+      "content": "from fastapi import FastAPI, Response\nfrom fastapi.middleware.cors import CORSMiddleware\nfrom contextlib import asynccontextmanager\nfrom app.database import init_db\nfrom app.routes.users_routes import router as users_router\nfrom app.routes.students_routes import router as students_router\nfrom app.routes.teachers_routes import router as teachers_router\n\n@asynccontextmanager\nasync def lifespan():\n    async with init_db():\n        yield\n\napp = FastAPI(title='School Management System', lifespan=lifespan)\n\napp.add_middleware(\n    CORSMiddleware,\n    allow_origins=['*'],\n    allow_methods=['*'],\n    allow_headers=['*']\n)\n\napp.include_router(users_router, prefix=\"/api/v1/users\", tags=[\"Users\"])\napp.include_router(students_router, prefix=\"/api/v1/students\", tags=[\"Students\"])\napp.include_router(teachers_router, prefix=\"/api/v1/teachers\", tags=[\"Teachers\"])\n\n@app.get(\"/health\")\nasync def health():\n    return {\"status\": \"ok\"}"
+    },
+    {
+      "file_path": "requirements.txt",
+      "description": "Generated text file",
+      "language": "text",
+      "dependencies": [],
+      "content": "fastapi==0.111.0\nuvicorn[standard]==0.29.0\nsqlalchemy==2.0.30\naiosqlite==0.20.0\nalembic==1.13.1\npydantic>=2.7.0\npydantic-settings==2.2.1\npython-dotenv==1.0.1\nhttpx==0.27.0\npytest==8.2.2\npytest-asyncio==0.23.7\nanyio==4.4.0"
+    },
+    {
+      "file_path": ".env.example",
+      "description": "Generated text file",
+      "language": "text",
+      "dependencies": [],
+      "content": "# School Management System \u2014 environment configuration\nDATABASE_URL=sqlite+aiosqlite:///./app.db\nSECRET_KEY=change-me-in-production\nDEBUG=false\nAPP_ENV=development\nHOST=0.0.0.0\nPORT=8000"
+    },
+    {
+      "file_path": "app/__init__.py",
+      "description": "Generated python file",
+      "language": "python",
+      "dependencies": [],
+      "content": "\"\"\"Application package.\"\"\""
+    },
+    {
+      "file_path": "app/config.py",
+      "description": "Generated python file",
+      "language": "python",
+      "dependencies": [],
+      "content": "\"\"\"Application configuration via pydantic-settings.\"\"\"\nfrom __future__ import annotations\n\nimport secrets\nfrom functools import lru_cache\n\nfrom pydantic_settings import BaseSettings, SettingsConfigDict\n\n\nclass Settings(BaseSettings):\n    model_config = SettingsConfigDict(\n        env_file=\".env\",\n        env_file_encoding=\"utf-8\",\n        case_sensitive=True,\n        extra=\"ignore\",\n    )\n\n    DATABASE_URL: str = \"sqlite+aiosqlite:///./app.db\"\n    SECRET_KEY: str = secrets.token_hex(32)\n    DEBUG: bool = False\n    APP_ENV: str = \"development\"\n    HOST: str = \"0.0.0.0\"\n    PORT: int = 8000\n\n\n@lru_cache(maxsize=1)\ndef get_settings() -> Settings:\n    return Settings()\n\n\nsettings = get_settings()"
+    },
+    {
+      "file_path": "app/database.py",
+      "description": "Generated python file",
+      "language": "python",
+      "dependencies": [],
+      "content": "\"\"\"Async SQLAlchemy database setup.\"\"\"\nfrom __future__ import annotations\n\nfrom collections.abc import AsyncGenerator\n\nfrom sqlalchemy.ext.asyncio import (\n    AsyncSession,\n    async_sessionmaker,\n    create_async_engine,\n)\nfrom sqlalchemy.orm import DeclarativeBase\n\nfrom app.config import settings\n\nengine = create_async_engine(\n    settings.DATABASE_URL,\n    echo=settings.DEBUG,\n    future=True,\n)\n\nAsyncSessionLocal = async_sessionmaker(\n    engine,\n    class_=AsyncSession,\n    expire_on_commit=False,\n)\n\n\nclass Base(DeclarativeBase):\n    pass\n\n\nasync def get_db() -> AsyncGenerator[AsyncSession, None]:\n    \"\"\"FastAPI dependency that yields a database session.\"\"\"\n    async with AsyncSessionLocal() as session:\n        try:\n            yield session\n            await session.commit()\n        except Exception:\n            await session.rollback()\n            raise\n\n\nasync def init_db() -> None:\n    \"\"\"Create all tables on startup.\"\"\"\n    # Import all models so SQLAlchemy metadata includes them\n    import app.models  # noqa: F401\n    async with engine.begin() as conn:\n        await conn.run_sync(Base.metadata.create_all)"
+    },
+    {
+      "file_path": "app/models/__init__.py",
+      "description": "Generated python file",
+      "language": "python",
+      "dependencies": [],
+      "content": "\"\"\"Import all models so SQLAlchemy metadata includes them.\"\"\"\nfrom app.models.users import Users  # noqa: F401\nfrom app.models.students import Students  # noqa: F401\nfrom app.models.teachers import Teachers  # noqa: F401\n\n__all__ = ['Users', 'Students', 'Teachers']"
+    },
+    {
+      "file_path": "app/schemas/__init__.py",
+      "description": "Generated python file",
+      "language": "python",
+      "dependencies": [],
+      "content": "\"\"\"Export all schemas.\"\"\"\nfrom app.schemas.users import UsersBase, UsersCreate, UsersUpdate, UsersResponse  # noqa: F401\nfrom app.schemas.students import StudentsBase, StudentsCreate, StudentsUpdate, StudentsResponse  # noqa: F401\nfrom app.schemas.teachers import TeachersBase, TeachersCreate, TeachersUpdate, TeachersResponse  # noqa: F401"
+    },
+    {
+      "file_path": "app/services/__init__.py",
+      "description": "Generated python file",
+      "language": "python",
+      "dependencies": [],
+      "content": "\"\"\"Export all services.\"\"\"\nfrom app.services.users_service import UsersService  # noqa: F401\nfrom app.services.students_service import StudentsService  # noqa: F401\nfrom app.services.teachers_service import TeachersService  # noqa: F401"
+    },
+    {
+      "file_path": "app/routes/__init__.py",
+      "description": "Generated python file",
+      "language": "python",
+      "dependencies": [],
+      "content": "\"\"\"Routes package.\"\"\""
+    },
+    {
+      "file_path": "run.py",
+      "description": "Generated python file",
+      "language": "python",
+      "dependencies": [],
+      "content": "\"\"\"Application entry point.\"\"\"\nimport uvicorn\nfrom app.config import settings\n\nif __name__ == \"__main__\":\n    uvicorn.run(\n        \"app.main:app\",\n        host=settings.HOST,\n        port=settings.PORT,\n        reload=settings.DEBUG,\n    )"
+    },
+    {
+      "file_path": "README_QUICKSTART.md",
+      "description": "Generated markdown file",
+      "language": "markdown",
+      "dependencies": [],
+      "content": "# School Management System \u2014 Quick Start\n\n## Requirements\nPython 3.11+\n\n## Setup\n```bash\npip install -r requirements.txt\ncp .env.example .env\npython run.py\n```\n\n## API Endpoints\n\nBase URL: `http://localhost:8000/api/v1`\n\n| Method | Path | Description |\n|--------|------|-------------|\n| POST   | `/userss/` | Create |\n| GET    | `/userss/` | List all |\n| GET    | `/userss/{id}` | Get by ID |\n| PUT    | `/userss/{id}` | Update |\n| DELETE | `/userss/{id}` | Delete |\n\n## Interactive Docs\nOpen `http://localhost:8000/docs`"
+    }
+  ]
+}
